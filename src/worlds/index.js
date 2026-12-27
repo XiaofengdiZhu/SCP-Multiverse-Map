@@ -1,10 +1,11 @@
+import { crownDepth } from '../crown.js'
 import { workshop } from './atelier.js'
 import { spheres } from './spheres.js'
 import { icons } from './icons.js'
 import { tableau } from './tableaux.js'
 
 // Coordinates tied to the actual branch surfaces or to larger illustrations.
-// The dense clusters above them retain the projection from data.js.
+// Crown depths are resolved against the tree after spacing the projected marks.
 const placements = {
   'map-606-2354': [-1.74, -2.17, 1.1, 0.49],
   'map-1138-2579': [1.99, -3.8, 1.37, 0.6],
@@ -23,19 +24,22 @@ const placements = {
   'map-460-2490': [-3.02, -3.52, 1.56, 0.41],
   'map-537-2948': [-3.22, -6.38, 1.48, 0.51],
   'map-423-2931': [-4.12, -6.31, 1.96, 0.6],
-  'map-1217-1407': [2.75, 4.53, 2.48, 0.91],
-  'map-1497-1259': [5.03, 5.32, 2, 1.39],
-  'map-1569-391': [5.43, 11.85, 2.27, 0.88],
-  'map-1122-1433': [1.92, 4.39, 2.54, 0.5],
-  'map-150-106': [-5.01, 14.19, 1.81, 0.49],
-  'scp-3812': [-5.01, 13.56, 1.81, 0.88],
-  'map-161-207': [-5.01, 12.98, 1.81, 0.4],
-  'scp-5500': [-5.51, 12.88, 1.83, 0.42],
-  'map-165-300': [-5.01, 12.55, 1.81, 0.37],
-  'scp-423': [-5.31, 12.2, 1.81, 0.31],
-  'scp-3143': [-4.71, 12.2, 1.81, 0.31],
-  'scp-4028': [-5.31, 11.86, 1.81, 0.31],
-  'scp-2747': [-4.71, 11.86, 1.81, 0.31],
+  'scp-3412': [-0.77, 8.35, null, 0.412],
+  'map-238-796': [-4.78, 8.82, null, 0.253],
+  'map-292-817': [-4.33, 8.49, null, 0.253],
+  'map-1217-1407': [2.75, 4.53, null, 0.91],
+  'map-1497-1259': [5.03, 5.32, null, 1.39],
+  'map-1569-391': [5.43, 11.85, null, 0.88],
+  'map-1122-1433': [1.92, 4.39, null, 0.5],
+  'map-150-106': [-5.01, 14.19, null, 0.49],
+  'scp-3812': [-5.01, 13.56, null, 0.88],
+  'map-161-207': [-5.01, 12.98, null, 0.4],
+  'scp-5500': [-5.51, 12.88, null, 0.42],
+  'map-165-300': [-5.01, 12.55, null, 0.37],
+  'scp-423': [-5.31, 12.2, null, 0.31],
+  'scp-3143': [-4.71, 12.2, null, 0.31],
+  'scp-4028': [-5.31, 11.86, null, 0.31],
+  'scp-2747': [-4.71, 11.86, null, 0.31],
 }
 const suspended = new Set([
   '606-2354',
@@ -76,7 +80,9 @@ export function arrange(rows) {
     const scp = n.id.startsWith('scp-')
     const dense = n.x > 1 && n.y > 5
     const size = dense ? (scp ? 0.268 : 0.169) : n.y > 4 ? (scp ? 0.412 : 0.253) : 0.49
-    const [x, y, z, s] = placements[n.id] ?? [n.x, n.y, 2.37 + (n.z - 1) * 0.36, size]
+    // null defers depth until the marks have settled against the projected branches.
+    const defaultZ = n.y >= 4.9 ? null : 2.37 + (n.z - 1) * 0.36
+    const [x, y, z, s] = placements[n.id] ?? [n.x, n.y, defaultZ, size]
     Object.assign(n, {
       x,
       y,
@@ -110,6 +116,7 @@ export function arrange(rows) {
       }
     }
   }
+  for (const n of spots) n.z ??= crownDepth(n)
 }
 
 export function worlds(scene, rows) {

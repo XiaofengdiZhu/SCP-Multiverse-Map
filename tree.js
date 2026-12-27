@@ -1,3 +1,4 @@
+import { stem, boughs, centerline, radiusAt } from './src/crown.js'
 import { grid, meshLevels, levels } from './src/lod.js'
 import { canopy } from './src/tree-canopy.js'
 import * as THREE from './vendor/three.module.js';
@@ -17,8 +18,7 @@ export function tree(scene, king, courtOrigin) {
   }
   function limb(path, steps, sides, level=0) {
     strips.push([verts.length/3,steps,sides])
-    const curve = new THREE.CatmullRomCurve3(path.map(([x,y,z])=>new V(x,y,z)));
-    curve.arcLengthDivisions = steps*2;
+    const curve = centerline(path, steps);
     const length = curve.getLength();
     const frames = curve.computeFrenetFrames(steps,false);
     const phase = rand()*tau;
@@ -27,8 +27,7 @@ export function tree(scene, king, courtOrigin) {
     for (let i=0; i<=steps; i++) {
       const p = i/steps;
       const t = curve.getUtoTmapping(p);
-      const k = t*(path.length-1), j = Math.min(Math.floor(k),path.length-2);
-      const radius = THREE.MathUtils.lerp(path[j][3],path[j+1][3],k-j);
+      const radius = radiusAt(path, t);
       const c = curve.getPoint(t);
       rings.push({c,radius});
       const d = length*p;
@@ -52,23 +51,10 @@ export function tree(scene, king, courtOrigin) {
     }
     return rings;
   }
-  const spine = limb([
-    [0,-7.4,-.35,.05],[0,-6.6,-.28,1.68],[-.15,-5.5,-.08,1.72],
-    [-.11,-4,0,1.34],[.12,-2,.02,1.24],[0,.25,0,1.32],[-.16,2.2,0,1.43],
-    [-.07,4.15,0,1.59],[.3,5.8,0,1.42],[1.6,7.48,-.3,1.03],
-    [3.14,8.93,-.48,.7],[4.35,10.36,-.6,.38],[4.78,11.7,-.4,.14],[5.9,12.75,-.5,.002]
-  ],164,80);
-  const crowns=[spine];
-  function crown(...path) { crowns.push(limb(path,72,32)); }
-  crown([0,3.3,.03,1],[-.91,5.56,.16,1.14],[-2.43,7.54,.2,.84],[-3.46,8.73,.6,.57],[-4.41,10.7,.8,.33],[-5.95,12.05,.4,.008]);
-  crown([-.32,4.42,-.16,.78],[.54,6.66,-.57,.91],[1.29,8.28,-1,.62],[1.94,10.36,-1.4,.39],[1.78,11.74,-1.5,.24],[2.82,13.32,-1.75,.002]);
-  crown([-1.43,6.34,.07,.64],[-1.97,8.49,-.22,.48],[-2.61,10.3,-.67,.22],[-2.33,11.7,-.58,.007]);
-  crown([-2.23,7.35,.22,.49],[-3.78,8.02,.28,.34],[-5.3,8.76,-.42,.19],[-6.33,9.61,-.48,.004]);
-  crown([0,4.6,.14,.57],[-1.14,6.71,.98,.47],[-1.73,8.62,1.21,.31],[-1.18,10.94,1.08,.24],[-.26,11.86,.95,.18],[.72,11.61,.85,.14],[.78,10.77,.78,.1],[.21,10.57,.79,.07],[.12,10.97,.81,.03],[.36,11,.9,.003]);
-  crown([.15,4.79,0,.85],[2.24,6.62,.46,.63],[3.57,7.14,1.1,.38],[4.78,8.78,1.72,.2],[6.41,9.94,1.97,.002]);
-  crown([0,4,-.25,.65],[-1.82,5.4,-1.9,.45],[-3.7,6.62,-3.34,.27],[-4.1,9.2,-4.1,.002]);
-  crown([0,4.2,-.2,.56],[.83,6.3,-2.1,.51],[3.25,7.5,-3.24,.32],[4.22,9.9,-4.04,.002]);
-  crown([0,1,0,.69],[1.19,2,-.1,.53],[2.36,2.53,0,.38],[3.31,2.73,.18,.26],[4.26,3.16,.34,.003]);
+  const spine = limb(stem,164,80);
+  const crowns = { stem: spine };
+  for (const [name, path] of Object.entries(boughs)) crowns[name] = limb(path,72,32);
+  crowns.lower = limb([[0,1,0,.69],[1.19,2,-.1,.53],[2.36,2.53,0,.38],[3.31,2.73,.18,.26],[4.26,3.16,.34,.003]],72,32);
   limb([[0,-3.95,0,.68],[1.15,-2.26,.08,.63],[2.38,-1.46,.14,.35],[4.6,-1.17,.05,.18],[6.24,-.85,.18,.007]],48,30);
   // The terminal bough wraps the basalt underside up to the stairs at Alagadda.
   const {x:cx,y:cy,z:cz}=courtOrigin
@@ -112,13 +98,17 @@ export function tree(scene, king, courtOrigin) {
       }
     }
   }
-  crowns.forEach((branch,i)=>{
-    for(let n=0;n<(i===5?4:10);n++){
-      const fraction = (i===0?.76:i===5?.16:.29)+n*(i===0?.021:i===5?.085:.068);
+  // Sweep the twigs behind the surfaces occupied by the miniature worlds.
+  const lengths = { lower: .52, ledge: .28, dreams: .35, eastTip: .48, innerTip: .56 };
+  Object.entries(crowns).forEach(([name,branch],i)=>{
+    const curl = name === 'dreams';
+    for(let n=0;n<(curl?4:10);n++){
+      const fraction = name === 'stem' ? .76+n*.021 : curl ? .16+n*.085 : .29+n*.068;
       const {c,radius}=branch[Math.floor(fraction*branch.length)];
       const a=n*2.4+i;
-      const axis=new V(Math.cos(a),.2+rand()*1.5,Math.sin(a)).normalize();
-      shoot(c,axis,(.9+rand()*1.8)*(i===9?.52:1),Math.min(.14,radius*.42),2);
+      const z = name === 'lower' ? Math.sin(a) : -.86 + .48*Math.sin(a);
+      const axis=new V(Math.cos(a),.2+rand()*1.5,z).normalize();
+      shoot(c,axis,(.9+rand()*1.8)*(lengths[name] ?? .82),Math.min(.14,radius*.42),2);
     }
   });
   // Two buttresses form a vault over the King, then curl back towards his shroud.

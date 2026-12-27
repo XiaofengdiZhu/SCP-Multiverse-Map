@@ -1,6 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Scene, Vector3 } from '../vendor/three.module.js'
+import { placeAtlas } from '../src/placements.js'
+import { arrange } from '../src/worlds/index.js'
 import { nodes } from '../data.js'
 import { tree } from '../tree.js'
 import { afterlife, afterlifeRegion } from '../src/afterlife.js'
@@ -12,6 +14,34 @@ function verify(geometry) {
   }
   assert.ok(geometry.index.array.every((i) => i < geometry.attributes.position.count))
 }
+
+test('Crown wraps the fork, keeps Dreams behind it and clears the bark', () => {
+  const rows = structuredClone(nodes)
+  const { miniatures, courtOrigin } = placeAtlas(rows)
+  arrange(miniatures)
+  const find = (id) => rows.find((n) => n.id === id)
+  const scene = new Scene()
+  tree(scene, find('king'), courtOrigin)(1, { pixels: () => 200 })
+  const vertices = scene.getObjectByName('Tree of Knowledge').geometry.attributes.position.array
+  const gaps = new Map()
+  for (const n of miniatures.filter((n) => n.region === 'crown')) {
+    let squared = Infinity
+    for (let i = 0; i < vertices.length; i += 3) {
+      const dx = vertices[i] - n.x
+      if (dx * dx >= squared) continue
+      const dy = vertices[i + 1] - n.y,
+        dz = vertices[i + 2] - n.z
+      squared = Math.min(squared, dx * dx + dy * dy + dz * dz)
+    }
+    const gap = Math.sqrt(squared)
+    assert.ok(Number.isFinite(n.z) && gap > n.scale * 0.48, n.id)
+    gaps.set(n.id, gap)
+  }
+  for (const id of ['scp-2545', 'scp-3333', 'scp-2456']) assert.ok(find(id).z < -3, id)
+  assert.ok(find('scp-3799').z - find('scp-1483').z > 5)
+  for (const id of ['scp-354', 'scp-2853', 'scp-2456', 'scp-6800']) assert.ok(gaps.get(id) < 0.55, id)
+  for (const id of ['scp-3812', 'scp-4785', 'map-938-759']) assert.ok(gaps.get(id) > 1, id)
+})
 
 test('Tree LOD preserves the trunk seam, twig distribution and deterministic motion clock', () => {
   const scene = new Scene()

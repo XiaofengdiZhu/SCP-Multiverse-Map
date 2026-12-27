@@ -24,7 +24,7 @@
 
 ## 集成与复查
 
-- 位置入口是 `src/placements.js`。区域先定位，剩余条目由 `src/worlds/index.js` 排布。固定接点优先，其余点在图面上做有限次间距调整。为新对象添加定位时，检查原图和对应的树枝。新角色或建筑要从通用球形标记升级时，在 `src/worlds/tableaux.js` 或专用模块按 ID 注册造型，沿用原条目和锚点。
+- 位置入口是 `src/placements.js`。区域先定位，剩余条目由 `src/worlds/index.js` 排布。固定接点优先，其余点在图面上做有限次间距调整。树冠内 z 为 null 的对象在调整后由 [树冠曲线](tree.md) 决定深度。为新对象添加定位时，检查原图和对应的树枝。新角色或建筑要从通用球形标记升级时，在 `src/worlds/tableaux.js` 或专用模块按 ID 注册造型，沿用原条目和锚点。
 - `src/worlds/atelier.js` 按几何和材质合并实例。最远档仅显示小型棱晶或低面数球体。微景按投影尺寸 13 和 53 像素分档，球体阈值为 13 和 74 像素。复用 LOD 滞回，只在可见批次或档位变化时重写实例。全部 229 个微缩对象强制远档且全部可见时共 2 次绘制、3,524 个三角形，不含其余区域。
 - 近景支持点击投影中心，关闭标签仍可使用。阿拉卡达附近外部对象的特写可进入城市的距离范围，环绕这些外部对象的固定取景点期间保留外部场景。平移离开该点或切换飞行后恢复常规距离和中心射线判定。
 - 在仓库根目录运行 `node --test tests/*.mjs` 和 `node art/inspect_serpent.mjs`。启动 8712 本地静态服务后运行 `python -B -X utf8 tests/worlds.py`。附上条目 ID 可在 temp/batch 生成单帧截图，例如 `python -B -X utf8 tests/worlds.py home serpent serpent@1.57 scp-3125 phone corbenic`。其中 @ 后为绕 Y 轴的弧度，phone 切到手机竖屏。
