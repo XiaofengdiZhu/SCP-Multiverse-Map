@@ -2,7 +2,7 @@ import * as THREE from './vendor/three.module.js';
 
 // A swept, fluted trunk. Each path specifies x, y, z and local radius.
 // Branches share a single indexed mesh. The grain follows each path's frame.
-export function tree(scene) {
+export function tree(scene, king) {
   let seed = 22951;
   const rand = () => ((seed = Math.imul(seed, 1664525) + 1013904223 >>> 0) / 4294967296);
   const V = THREE.Vector3, tau = Math.PI*2;
@@ -104,13 +104,26 @@ export function tree(scene) {
       shoot(c,axis,(.9+rand()*1.8)*(i===9?.52:1),Math.min(.14,radius*.42),2);
     }
   });
+  // Two buttresses form a vault over the King, then curl back towards his shroud.
+  // Keep the front shoots low, clear of his face, sword and outstretched hand.
+  const vault = side => [
+    [0,-3.83,0,.62],
+    [side*.74,-5.06,.94,.76],
+    [side*1.91,-5.94,1.38,.58],
+    [side*2.59+.11,-6.98+.19*side,king.z-.46,.48],
+    [side*2.55,-8.32+.14*side,king.z+.17,.38],
+    [side*1.84,-9.32+.22*side,king.z+.41+.21*side,.29],
+    [side*.93,-9.96+.23*side,king.z+.21+.36*side,.16],
+    [side*.47,-10.42+.09*side,king.z-.51+.29*side,.012]
+  ]
   for(let i=0;i<15;i++) {
     const a = i*tau/15;
     const x=Math.cos(a), z=Math.sin(a);
     const reach=5.15+rand()*3;
     const y=-8-rand()*1.25;
     const base = Math.abs(x)>.9?1:.54+rand()*.33;
-    const root = limb([
+    const inner = i===3 || i===4
+    const root = limb(inner ? vault(i===3?1:-1) : [
       [0,-3.16-rand(),0,.71*base],[x,-5.21,z,base],
       [2.06*x,-6.25-rand()*.61,2.07*z,.87*base],
       [3.5*x,y+.87,3.5*z+x,.67*base],[5*x,y+.38,5*z,.38*base],
@@ -118,21 +131,52 @@ export function tree(scene) {
     ],45,24);
     for(let j=0;j<6;j++){
       const {c,radius}=root[16+j*5];
-      shoot(c,new V(x+rand()-.5,-rand()-.32,z+rand()-.5).normalize(),1.1+rand()*1.56,radius*.39,1,true);
+      const growth = new V(x+rand()-.5,-rand()-.32,z+rand()-.5)
+      if(inner) {
+        growth.x=(i===3?1:-1)*(.3+Math.abs(growth.x))
+        growth.z*=.44
+      }
+      shoot(c,growth.normalize(),(1.1+rand()*1.56)*(inner ? .72 : 1),radius*.39,1,true);
     }
+  }
+  // Smaller roots entwine the lower silhouette at staggered depths.
+  for (const side of [-1,1]) {
+    const z=king.z
+    limb([
+      [side*2.55,-8.25,z+.19,.19],[side*2.29,-8.98,z+.58,.135],
+      [side*1.45,-9.46+.21*side,z+.79,.084],[side*.99,-9.72+.3*side,z+.62,.05],
+      [side*.38,-9.73+.27*side,z+.41,.005]
+    ],30,12,1)
+    limb([
+      [side*2.22,-8.99,z+.31,.17],[side*2.04,-9.64,z+.61,.134],
+      [side*1.47,-10.02,z+1.22,.086],[side*1.26,-10.5,z+1.3,.005]
+    ],24,12,1)
   }
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));
   geo.setAttribute('uv',new THREE.Float32BufferAttribute(uvs,2));
   geo.setIndex(index);
   geo.computeVertexNormals();
+  // Continuous world-space field shared by the wood and spores. Grain breaks
+  // up its boundary so the corruption travels along individual bark fibres.
+  const origin = {value:new V(king.x,king.y,king.z)}
+  const infection = `
+    uniform vec3 origin;
+    float reach(vec3 pos) {
+      vec3 d=(pos-origin)*vec3(.191,.266,.225);
+      d.z+=.135;
+      return length(d)+.055*sin(pos.x*2.8+pos.y*2.1)*sin(3.*pos.z-pos.y);
+    }
+  `
   const bark = new THREE.ShaderMaterial({
-    uniforms:{t:time},transparent:true,
+    uniforms:{t:time,origin},transparent:true,
     vertexShader:`
       varying vec2 f;
       varying vec3 N,V;
-      varying float h;
+      varying float h, distanceToKing;
+      ${infection}
       void main(){
+        distanceToKing=reach(position);
         vec4 p=modelViewMatrix*vec4(position,1.);
         f=uv;N=normalMatrix*normal; V=-p.xyz;h=position.y;
         gl_Position=projectionMatrix*p;
@@ -141,7 +185,7 @@ export function tree(scene) {
       uniform float t;
       varying vec2 f;
       varying vec3 N,V;
-      varying float h;
+      varying float h, distanceToKing;
       void main(){
         vec3 n=normalize(N);
         float rim=pow(1.-clamp(dot(n,normalize(V)),0.,1.),2.);
@@ -153,14 +197,19 @@ export function tree(scene) {
         float strands=pow(g,14.)*.64+pow(ribs,9.)*.68;
         float fine=sin(x*11.+a*4.+y*7.)*sin(23.*x-y*9.);
         float pulse=.58+.42*cos(y*1.72-t*.78+sin(x));
-        float red=1.-smoothstep(-9.,-5.5,h);
+        float stain=distanceToKing+.082*sin(a)+.045*sin(y*3.+x)-.09*strands;
+        float red=1.-smoothstep(.64,1.11,stain);
         vec3 core=mix(vec3(.004,.035,.12),vec3(.08,.008,.048),red);
         vec3 glow=mix(vec3(.043,.46,1.),vec3(.52,.038,.2),red);
         vec3 ice=mix(vec3(.34,.91,1.),vec3(1.,.25,.38),red);
         vec3 rgb=core+glow*(.28*light*light+.18*ribs+.08*fine+.38*rim);
         rgb+=ice*(.7*rim+strands*(.11+.55*pulse)*(.18+.97*light));
         rgb*=.65+.35*smoothstep(-7.,8.,h);
-        gl_FragColor=vec4(rgb,.78+.17*rim);
+        float current=.52+.48*cos(distanceToKing*21.-t*1.65+.4*sin(y));
+        vec3 charred=vec3(.028,.0005,.002)+vec3(.29,.002,.005)*(.31*light+.32*ribs+.11*fine);
+        charred+=vec3(1.,.022,.009)*(.36*rim+(.104+.69*current)*strands);
+        charred+=vec3(.74,.067,.019)*pow(ribs,26.)*pow(g,5.)*current;
+        gl_FragColor=vec4(mix(rgb,charred,red),.78+.17*rim+.045*red);
         #include <colorspace_fragment>
       }`
   });
@@ -171,25 +220,26 @@ export function tree(scene) {
   swarm.setAttribute('position',new THREE.Float32BufferAttribute(sparks,3));
   swarm.setAttribute('seed',new THREE.Float32BufferAttribute(dust,2));
   const material=new THREE.ShaderMaterial({
-    uniforms:{t:time},transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
+    uniforms:{t:time,origin},transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
     vertexShader:`
+      ${infection}
       attribute vec2 seed;
       uniform float t;
-      varying float opacity,height;
+      varying float opacity,scarlet;
       void main(){
         vec3 pos=position;
         float phi=t*.32+position.x*62.;
         if(seed.y>.1) pos+=vec3(sin(phi),cos(phi),0.)*.08;
         vec4 p=modelViewMatrix*vec4(pos,1.);
-        opacity=seed.y*(.78+.22*sin(phi*4.));height=pos.y;
+        opacity=seed.y*(.78+.22*sin(phi*4.));scarlet=1.-smoothstep(.6,1.13,reach(pos));
         gl_Position=projectionMatrix*p;
         gl_PointSize=clamp(730.*seed.x*projectionMatrix[1][1]/(-p.z),1.,128.);
       }`,
     fragmentShader:`
-      varying float opacity,height;
+      varying float opacity,scarlet;
       void main(){
         float r=length(gl_PointCoord-.5)*2.;
-        vec3 col=mix(vec3(1.,.1,.22),vec3(.18,.68,1.),smoothstep(-9.,-5.8,height));
+        vec3 col=mix(vec3(.18,.68,1.),vec3(1.,.014,.005),scarlet);
         gl_FragColor=vec4(col,pow(max(0.,1.-r),3.)*opacity);
       }`
   });

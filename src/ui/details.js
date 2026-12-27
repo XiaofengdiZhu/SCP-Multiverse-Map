@@ -43,7 +43,14 @@ export function createDetails({
       ? (state.W - w) / 2
       : compact()
         ? state.W - w - inset()
-        : clamp(px + Math.min(180, (state.W - dock()) * 0.19), dock() + 12, state.W - w - inset())
+        : clamp(
+            px +
+              (n.id === 'king'
+                ? Math.max(180, (state.H * 2.96) / cam.position.distanceTo(pos(n)))
+                : Math.min(180, (state.W - dock()) * 0.19)),
+            dock() + 12,
+            state.W - w - inset(),
+          )
     const link = i18n.wiki(n)
     const size = compact() ? 15 : name(n).length > 28 ? 16 : 20
     const title = wrap(name(n), w - 40, size, 600)
@@ -63,7 +70,15 @@ export function createDetails({
     const max = contentHeight - visible
     state.infoScroll = clamp(state.infoScroll, 0, max)
     state.infoRect = { x, y, w, h, body: viewport, max }
-    if (sideCard() && Math.abs(p.z) < 1 && px < x - 12 && px > dock() && py > 60 && py < state.H - 65) {
+    if (
+      n.id !== 'king' &&
+      sideCard() &&
+      Math.abs(p.z) < 1 &&
+      px < x - 12 &&
+      px > dock() &&
+      py > 60 &&
+      py < state.H - 65
+    ) {
       const k = clamp(py, y + 38, y + h - 38)
       line(
         [

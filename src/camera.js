@@ -25,16 +25,24 @@ export function createCameraController({ state, cam, controls, flight, pos, majo
     } else controls.update()
   }
   function aim(n) {
-    const p = n ? pos(n) : target(),
-      dist =
-        n?.id === 'tree'
-          ? 18
-          : major.includes(n?.id)
-            ? state.mobile
-              ? Math.max(9, 4.6 / cam.aspect)
-              : 8
-            : 3
-    if (n && !sideCard()) p.y -= dist * 0.16
+    const p = n ? pos(n) : target()
+    let dist =
+      n?.id === 'tree'
+        ? 18
+        : major.includes(n?.id)
+          ? state.mobile
+            ? Math.max(9, 4.6 / cam.aspect)
+            : 8
+          : 3
+    if (n?.id === 'king') {
+      const portrait = !sideCard()
+      const width = state.W - dock()
+      const freeWidth = portrait ? width - 36 : width - clamp(width * 0.47, 274, 352) - 58
+      const freeHeight = portrait ? Math.max(148, state.H * 0.52 - 151) : Math.max(140, state.H - 175)
+      // Allow for the raised blade and hanging chains in the available viewport.
+      dist = Math.max(9.35, 0.36 + state.H * Math.max(5.67 / freeWidth, 8.45 / freeHeight))
+      p.y += 0.49 - (portrait ? dist * 0.193 : 0)
+    } else if (n && !sideCard()) p.y -= dist * 0.16
     const low = n?.id === 'voru' || n?.id === 'map-633-3556'
     state.tween = {
       start: performance.now(),

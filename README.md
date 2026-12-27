@@ -6,12 +6,12 @@
 - 点标签或索引条目聚焦。复制地址栏中的链接可分享位置，浏览器前进和后退可回访。巡游依次展示重点区域。
 - 飞行模式拖动转向，WASD 移动，Q/E 降升，飞行按物理键位识别，搜索框仍允许中文输入。首次触摸后，左侧摇杆控制前后及横移，右侧双箭头控制升降，在地图上拖动转向。可多指同时操作。
 - 右上角切换语言和环境声。首次交互后启用声音，选择保存在本地。
-- 本版仅供审阅。未来部署时静态文件只需 index.html、根目录各 JS 文件及 src/、locales/、vendor/，保留许可证。无需上传 refs/、tests/ 或 temp/。
+- 本版仅供审阅。未来部署时静态文件只需 index.html、根目录各 JS 文件及 src/、locales/、vendor/、assets/，保留许可证。无需上传 art/、refs/、tests/ 或 temp/。
 
 ## 实现与资料
 
 - atlas.js 初始化应用并调度 WebGL 与 Canvas 2D。模块和测试说明见 [开发指南](docs/development.md)。tree.js 生成树体及着色器，models.js 生成微缩场景，atmosphere.js 生成背景与滤波环境噪声。
-- vendor/ 为 Three.js 0.180.0 及同版本 OrbitControls，MIT，见 vendor/LICENSE。OrbitControls 的导入改为相对路径。
+- vendor/ 为 Three.js 0.180.0 及同版本 OrbitControls、GLTFLoader 与 BufferGeometryUtils，MIT，见 vendor/LICENSE。扩展模块的导入改为相对路径。
 - data.js 根据用户提供的 Possible Map of The SCP Multiverse.jpg 标注坐标。名称、简介、搜索别名和资料页路径分别存放在 [英文条目](locales/en.entries.js) 和 [中文条目](locales/zh-CN.entries.js)。图示是非官方解读。重点说明为本项目撰写的导览，相关资料链接随条目提供。中文名称参考 https://scp-wiki-cn.wikidot.com/tag-guide 。
 - 手写标记尚有辨认误差，未逐一核实编号和翻译页。发布前需校对、补齐原图及各篇作者署名、来源和许可信息。当前不发布。
 
@@ -44,3 +44,7 @@
 - 调试模式保留 WebGL 上下文、模型、相机和全部 Canvas 界面。世界树、沥青海、实体和粒子的动画与绘制暂停。背景只在进入该模式、调整尺寸或画质、恢复上下文时重绘。标签仍按相机投影更新。此模式仍有场景初始化、内存及界面绘制开销。
 - Tab 和 Shift+Tab 切换控件，Enter 或空格激活。索引里可用上下方向键、Page Up、Page Down 浏览条目。Esc 关闭设置。左右切换详情时遵循当前搜索及筛选范围。
 - 矮窗口优先保证内容可读。横屏备用键盘在有足够宽度时移到列表右侧。横屏详情在侧边显示，短屏设置打开时收起底部工具栏。
+
+## 深红之王
+
+打开 [本地模型视角](http://127.0.0.1:8712/#king)。浏览器按需读取 `assets/scarlet-king.glb`。首次载入期间和加载失败时保留旧版微缩模型。[Blender 源文件](art/khahrakh.blend) 由 Git LFS 跟踪。制作和导出流程见 [美术说明](art/README.md)。

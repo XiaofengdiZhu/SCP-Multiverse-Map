@@ -94,7 +94,7 @@ const pins = prefs.bookmarks()
 const particles = []
 cosmos(scene)
 backdrop.background = scene.background
-const grow = tree(scene),
+const grow = tree(scene, nodes.find((n) => n.id === 'king')),
   animate = models(scene),
   pulse = noospheres(scene)
 scene.traverse((o) => {

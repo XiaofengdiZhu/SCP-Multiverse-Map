@@ -5,7 +5,7 @@ export const nodes = [
   { id: 'mainline', x: 2.25, y: 6.65, z: 2.5 },
   { id: 'corbenic', x: 3.55, y: -0.6, z: 1.1 },
   { id: 'alagadda', x: -4, y: -2.1, z: 1 },
-  { id: 'king', x: 0, y: -7.3, z: 5 },
+  { id: 'king', x: 0, y: -7.42, z: 2.95 },
   { id: 'voru', x: 2.7, y: -11, z: 2 },
 ]
 

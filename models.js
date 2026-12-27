@@ -1,3 +1,5 @@
+import {nodes} from './data.js'
+import {scarletKing} from './src/scarlet-king.js'
 import {abyss} from './abyss.js'
 import * as THREE from './vendor/three.module.js'
 
@@ -156,7 +158,8 @@ export function models(scene) {
     const fork=new THREE.CatmullRomCurve3([V(0,0,0),V(0,-.034,.24),V(0,-.012,.45),V(s*.054,.025,.61),V(s*.18,.039,.865)])
     tongue.add(new THREE.Mesh(new THREE.TubeGeometry(fork,28,.013,7),tongueMat))
   }
-  region('Scarlet King',0,-7.3,5)
+  const king=nodes.find(n=>n.id==='king')
+  const kingProxy=region('Scarlet King proxy',king.x,king.y,king.z)
   const red=0xe41631, ruby=0x810e21, hot=0xff5532
   const flame=aura(red,0,0,-.6,6,.84)
   for(let i=-3;i<=3;i++){
@@ -184,6 +187,7 @@ export function models(scene) {
   detail('gem',lemon,1.16,1.75,.54,.046,1.73,.04,true)
   aura(red,1.16,1.1,.2,2.3,.73)
 
+  const updateKing=scarletKing(scene,kingProxy,map)
   region('Alagadda',-4,-2.1,1)
   aura(gold,0,.23,-.15,3,.8)
   detail('gem',0x6e3341,0,-.22,0,1,.59,.92)
@@ -225,13 +229,14 @@ export function models(scene) {
   galaxy.add(new THREE.Points(geo,new THREE.PointsMaterial({size:.024,vertexColors:true,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending})))
 
   flush()
-  const tide=abyss(scene,rand)
+  const tide=abyss(scene,rand,king)
   return t=>{
     tide(t)
     tongue.scale.z=.32+.67*Math.pow(.5+.5*Math.sin(t*2.15),2)
     tongue.rotation.x=.12*Math.sin(t*12)
     galaxy.rotation.y=.14*t
     head.position.y=5.6+.046*Math.sin(t*.86)
+    updateKing(t)
     flame.material.opacity=.77+.09*Math.sin(2*t)
   }
 }

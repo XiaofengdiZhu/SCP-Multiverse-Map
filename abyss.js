@@ -1,10 +1,10 @@
 import * as T from './vendor/three.module.js'
 
 // A continuous sheet and rising filaments share one surface shader.
-export function abyss(scene,rand) {
+export function abyss(scene,rand,king) {
  const time={value:0}
  const tar=new T.ShaderMaterial({
-  uniforms:{time},side:T.DoubleSide,transparent:true,
+  uniforms:{time,source:{value:new T.Vector3(king.x,king.y,king.z)}},side:T.DoubleSide,transparent:true,
   vertexShader:`
    uniform float time;
    attribute float reach;
@@ -25,6 +25,7 @@ export function abyss(scene,rand) {
    }`,
   fragmentShader:`
    uniform float time;
+   uniform vec3 source;
    varying vec3 world;
    varying float isSea;
    void main(){
@@ -44,6 +45,11 @@ export function abyss(scene,rand) {
     c+=vec3(.22,.28,.41)*strip*(.3+.7*fresnel);
     c+=vec3(.21,.065,.095)*pow(max(0.,dot(r,normalize(vec3(-.3,.64,-.82)))),17.);
     c+=vec3(.45,.56,.75)*pow(max(0.,dot(r,normalize(vec3(.7,.41,-.6)))),55.);
+    // Broken reflections of the scarlet roots on the tar, not a sea-wide tint.
+    vec3 toKing=source-world;
+    float reflection=pow(max(dot(normalize(toKing),r),0.),10.);
+    float pool=1.-smoothstep(.7,5.8,length(toKing.xz));
+    c+=pool*vec3(.85,.004,.008)*(.048+.62*reflection+.17*fresnel);
     c=mix(vec3(.015,.025,.056),c,fade);
     float cover=1.-smoothstep(18.,65.,length(world.xz)); if(cover<.001)discard; gl_FragColor=vec4(c,cover);
    }`
@@ -116,7 +122,9 @@ export function abyss(scene,rand) {
    for(let m=0;m<2;m++){
     vertices.push(r*Math.sin(b),y+rand()*.1-thickness*m,r*Math.cos(b))
     const l=brightness*(m?.32:1)
-    colors.push(l*.84,l*.91,l)
+    const dist=Math.hypot(r*Math.sin(b)-king.x,r*Math.cos(b)-king.z)
+    const shade=T.MathUtils.smoothstep(dist,1.2,5.58)
+    colors.push(l*(.56+.28*shade),l*(.014+.896*shade),l*(.022+.978*shade))
    }
   }
   for(const k of [0,2,4,2,6,4,1,5,3,3,5,7,0,1,2,2,1,3,4,6,5,5,6,7,0,4,1,1,4,5,2,3,6,3,7,6])faces.push(start+k)
