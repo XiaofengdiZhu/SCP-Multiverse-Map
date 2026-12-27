@@ -1,0 +1,155 @@
+export function createLabels({
+  state,
+  compact,
+  flight,
+  core,
+  pos,
+  cam,
+  dock,
+  zone,
+  focus,
+  controls,
+  labelOrder,
+  major,
+  ice,
+  clip,
+  name,
+  g,
+  measure,
+  clamp,
+  line,
+  box,
+  text,
+  white,
+}) {
+  function labels() {
+    const taken = [],
+      anchors = [],
+      captions = []
+    const panels = [state.infoRect, state.settingsRect, state.panelRect].filter(Boolean)
+    if (!state.rendering && !compact())
+      panels.push({ x: state.W / 2 - 55, y: state.H - 92, w: 110, h: 22 })
+    const blocked = (x, y, w, h) =>
+      panels.some((r) => x + w > r.x - 6 && x < r.x + r.w + 6 && y + h > r.y - 6 && y < r.y + r.h + 6) ||
+      (state.fly && !state.list && !state.settings && flight.overlaps(state.W, state.H, x, y, w, h))
+    const limit = [0, state.wide ? 14 : 11, state.wide ? 34 : 17][state.density]
+    for (const n of core) {
+      const p = pos(n).project(cam),
+        x = ((1 + p.x) * state.W) / 2,
+        y = ((1 - p.y) * state.H) / 2
+      if (
+        Math.abs(p.z) > 1 ||
+        x < dock() ||
+        x > state.W ||
+        y < 64 ||
+        y > state.H - 72 ||
+        blocked(x - 18, y - 18, 36, 36)
+      )
+        continue
+      anchors.push([x, y])
+      if (n !== state.selected || state.detailHidden)
+        zone(x - 18, y - 18, 36, 36, 'object:' + n.id, () => focus(n))
+    }
+    const close = cam.position.distanceTo(controls.target) < 22
+    for (const n of labelOrder) {
+      if (!state.density || taken.length >= limit + (close ? 6 : 0)) break
+      const big = major.includes(n.id)
+      if (
+        state.selected &&
+        !state.detailHidden &&
+        (n === state.selected ||
+          pos(n).distanceTo(pos(state.selected)) < 3 ||
+          (!big && state.density === 1))
+      )
+        continue
+      const p = pos(n).project(cam),
+        x = ((1 + p.x) * state.W) / 2,
+        y = ((1 - p.y) * state.H) / 2
+      if (
+        Math.abs(p.z) > 1 ||
+        x < dock() ||
+        x > state.W ||
+        y < 67 ||
+        y > state.H - 48 ||
+        blocked(x - 5, y - 5, 10, 10)
+      )
+        continue
+      const color =
+        {
+          king: '#ff8986',
+          alagadda: '#ffce81',
+          mainline: '#ffe2a1',
+          corbenic: '#91f2c5',
+          voru: '#cebaff',
+          'scp-3125': '#a5f7b8',
+        }[n.id] || ice
+      const size = state.mobile ? 11 : big ? 14 : 12,
+        s = n.id.startsWith('scp-')
+          ? n.id.toUpperCase()
+          : clip(name(n), state.mobile ? 108 : 204, size, 600)
+      g.font = '600 ' + size + 'px "Segoe UI", "Microsoft YaHei",sans-serif'
+      const w = Math.ceil(measure(s, size, 600)) + 20,
+        h = big ? 28 : 24
+      const preferred = x < (state.W + dock()) / 2 + 2 ? -1 : 1
+      const dx = big ? (state.mobile ? 26 : Math.min((state.W - dock()) * 0.103, 138)) : 20
+      let candidate
+      for (const side of [preferred, -preferred]) {
+        const a = clamp(x + side * dx - (side < 0 ? w : 0), dock() + 7, state.W - w - 7)
+        let base = y - h / 2 + side * 16
+        if (n.id === 'map-162-1264') base -= state.mobile ? 56 : 32
+        if (n.id === 'map-66-1537' && state.mobile) base += 45
+        for (const delta of big ? [0, -34, 34, -68, 68, -102, 102] : [0]) {
+          const b = base + delta
+          if (b < 70 || b + h > state.H - 70) continue
+          const l = Math.min(x, a),
+            t = Math.min(y, b)
+          if (blocked(l, t, Math.max(x, a + w) - l, Math.max(y, b + h) - t)) continue
+          if (taken.some(([u, v, len]) => a < u + len + 6 && a + w > u - 6 && Math.abs(b - v) < 31))
+            continue
+          if (a < x + 18 && a + w > x - 18 && Math.abs(b + h / 2 - y) < 30) continue
+          if (anchors.some(([u, v]) => a < u + 15 && a + w > u - 15 && Math.abs(b + h / 2 - v) < 23))
+            continue
+          candidate = { a, b, side }
+          break
+        }
+        if (candidate) break
+      }
+      if (!candidate) continue
+      const { a, b, side } = candidate,
+        end = clamp(x, a + 8, a + w - 8),
+        hot = state.hover === 'object:' + n.id
+      taken.push([a, b, w])
+      g.save()
+      const join = Math.abs(end - x) < 20 ? end : x + side * 14
+      line(
+        [
+          [x, y],
+          [join, b + h / 2],
+          [end, b + h / 2],
+        ],
+        color + (hot ? 'ee' : '83'),
+      )
+      g.shadowColor = color
+      g.shadowBlur = hot ? 14 : 6
+      g.beginPath()
+      g.arc(x, y, hot ? 5 : 3, 0, 7)
+      g.fillStyle = color
+      g.fill()
+      g.shadowBlur = 0
+      g.beginPath()
+      g.arc(x, y, hot ? 9 : 6, 0, 7)
+      g.strokeStyle = color + '88'
+      g.stroke()
+      g.restore()
+      captions.push({ a, b, w, h, hot, color, s, size, big, n })
+      zone(x - 10, y - 10, 20, 20, 'object:' + n.id, () => focus(n))
+    }
+    // Keep all leaders under the text, including leaders placed later.
+    for (const { a, b, w, h, hot, color, s, size, big, n } of captions) {
+      box(a, b, w, h, h / 2, hot ? '#193b50' : '#05111ed6', hot ? color : '#bad9ff24')
+      text(s, a + w / 2, b + h / 2, size, hot ? color : big ? white : '#c1d6e4', 'center', 600)
+      zone(a - 2, b - 4, w + 4, h + 8, 'object:' + n.id, () => focus(n))
+    }
+  }
+  return { labels }
+}

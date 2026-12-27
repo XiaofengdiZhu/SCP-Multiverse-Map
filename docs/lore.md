@@ -1,0 +1,16 @@
+# 宇宙观条目资料
+
+非编号条目按故事来源分别编写。保留原图的 Mainline 作为基金会仍维持秘密收容的参考时间线，不将这一解释视为统一正史。无法确认对应故事的代号保留原名。第一海托世的残骸、其他理念圈、人类理念圈采用中文分部术语组合，属于图鉴用名。
+
+## 主要资料
+
+- [尘与血](https://scp-wiki-cn.wikidot.com/dust-and-blood) 支撑知识之树、深红之王、七位新娘与 Sanna 的创世神话。[Tufto 的提案](https://scp-wiki.wikidot.com/tuftos-proposal) 提供基金会调查 SCP-231 的线索。两篇并列介绍，不认定其他时间线的结局。
+- [标签指导](https://scp-wiki-cn.wikidot.com/tag-guide)、[毯上之泥](https://scp-wiki-cn.wikidot.com/mud-on-the-carpet) 与 [蛇之手中心](https://scp-wiki.wikidot.com/serpent-s-hand-hub) 涉及毒蛇、图书馆与蛇之手。
+- [SCP-2922](https://scp-wiki-cn.wikidot.com/scp-2922) 记录首次通话。[Operation Galahad](https://scp-wiki.wikidot.com/operation-galahad) 说明戈比尼克的生理条件和探索程序。
+- [SCP-2264](https://scp-wiki-cn.wikidot.com/scp-2264) 涉及阿拉卡达、四位面具领主、缢王和大使。
+- [第二海托世教会](https://scp-wiki-cn.wikidot.com/second-hytoth-hub) 说明沃无、沃无徒、第一海托世之毁灭及七圣来历。
+- [基金会集团术语](https://scp-wiki-cn.wikidot.com/foundation-collective-hub)、[标签指导](https://scp-wiki-cn.wikidot.com/tag-guide) 和 [SCP-8276](https://scp-wiki.wikidot.com/scp-8276/offset/1) 涉及理念圈、人类与精灵共享的概念和兔穴结构。
+- [SCP-3812](https://scp-wiki-cn.wikidot.com/scp-3812) 提供叙事叠层假设。[SCP-2747](https://scp-wiki.wikidot.com/scp-2747) 与 [SCP-1440](https://scp-wiki.wikidot.com/scp-1440) 分别涉及反叙事和死之兄弟。
+- 平行世界及相关故事名称参考[设定中心](https://scp-wiki-cn.wikidot.com/canon-hub)与 [Canon Hub](https://scp-wiki.wikidot.com/canon-hub)。
+
+预览版采用重新撰写的双语摘要。正式发布前应逐篇补全作者、译者及许可信息。
