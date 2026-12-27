@@ -56,6 +56,30 @@ test('localized entries use stable node IDs and do not mutate map data', () => {
   const { ordered, labelOrder } = orderCatalog([], nodes)
   for (const order of [ordered, labelOrder]) assert.deepEqual(new Set(order.map((n) => n.id)), ids)
 })
+test('every selectable object has a readable card and a wiki destination in every locale', () => {
+  const hosts = new Set(['scp-wiki.wikidot.com', 'scp-wiki-cn.wikidot.com', 'wanderers-library.wikidot.com'])
+  for (const { id } of locales) {
+    const lang = createI18n(id)
+    for (const n of nodes) {
+      assert.ok(lang.description(n).trim(), n.id)
+      const link = lang.wiki(n)
+      assert.ok(link?.label && !link.label.startsWith('wiki.'), n.id)
+      const url = new URL(link.url)
+      assert.equal(url.protocol, 'https:')
+      assert.ok(hosts.has(url.hostname) && url.pathname.length > 1, n.id)
+    }
+  }
+})
+test('corrected names remain searchable and card links distinguish background reading', () => {
+  const zh = createI18n('zh-CN')
+  const en = createI18n('en')
+  const hopper = { id: 'map-414-2455' }
+  assert.ok(en.wiki(hopper).url.startsWith('https://wanderers-library.wikidot.com/'))
+  assert.ok(zh.wiki(hopper).url.startsWith('https://scp-wiki-cn.wikidot.com/wanderers:'))
+  assert.ok(searchable({ id: 'map-423-2931' }, 'aliases').includes('Moon Tasha'))
+  assert.equal(zh.wiki({ id: 'map-238-796' }).label, '相关资料（中文）')
+  assert.equal(zh.wiki({ id: 'scp-3458' }).label, '英文资料')
+})
 test('scarlet domain links use verified branches and preserve the English-only city', () => {
   const zh = createI18n('zh-CN')
   const en = createI18n('en')
@@ -66,7 +90,10 @@ test('scarlet domain links use verified branches and preserve the English-only c
     ['scp-2317', 'scp-2317'],
   ]) {
     assert.equal(zh.wiki({ id }).url, 'https://scp-wiki-cn.wikidot.com/' + slug)
-    assert.equal(en.wiki({ id }).url, 'https://scp-wiki.wikidot.com/' + slug)
+    if (slug === 'dust-and-blood') {
+      assert.equal(en.wiki({ id }).url, zh.wiki({ id }).url)
+      assert.equal(en.wiki({ id }).label, 'Wiki (中文)')
+    } else assert.equal(en.wiki({ id }).url, 'https://scp-wiki.wikidot.com/' + slug)
   }
   const city = { id: 'scp-6462' }
   assert.equal(zh.name(city), en.name(city))

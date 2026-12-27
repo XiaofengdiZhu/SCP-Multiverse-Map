@@ -58,6 +58,8 @@ export default {
   'nav.out': 'Zoom out',
   'nav.in': 'Zoom in',
   'nav.flightHint': 'WASD   Move     Q / E   Elevation',
+  'wiki.related': 'Related reading ({language})',
+  'wiki.library': 'Wanderers’ Library ({language})',
   'wiki.local': 'SCP Wiki',
   'wiki.other': 'Wiki ({language})',
   'page.title': 'SCP · Multiverse Atlas',

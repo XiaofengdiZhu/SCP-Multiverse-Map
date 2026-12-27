@@ -2,11 +2,12 @@
 export const nodes = [
   { id: 'tree', x: 0, y: 1, z: 1.6 },
   { id: 'serpent', x: -2.55, y: 5.6, z: 1.25 },
+  { id: 'scp-5024', x: 2.58, y: 1.85, z: .92 }, // Drawing (1075, 1771)
   { id: 'mainline', x: 2.25, y: 6.65, z: 2.5 },
   { id: 'corbenic', x: 3.55, y: -0.6, z: 1.1 },
   { id: 'alagadda', x: -4, y: -2.1, z: 1 },
   { id: 'king', x: 0, y: -7.42, z: 2.95 },
-  { id: 'voru', x: 2.7, y: -11, z: 2 },
+  { id: 'voru', x: 3.4, y: -11.45, z: 3 },
 ]
 
 function point(px, py) {
@@ -64,7 +65,6 @@ const files = [
   ['4935', 1124, 1673],
   ['3458', 511, 1710],
   ['3989-A', 553, 1729],
-  ['5024', 1075, 1771],
   ['1689-A', 1422, 1753],
   ['1762', 551, 1870],
   ['4661', 1113, 1910],
@@ -87,7 +87,8 @@ const files = [
   ['2317', 670, 3082],
   ['6462', 669, 3198],
   ['239', 670, 3082], // Legacy index entry. The original mark is SCP-2317.
-  ['999', 1286, 3130],
+  ['6996', 1286, 3130],
+  ['999', 1286, 3130], // Legacy index entry, like SCP-239.
 ]
 for (const [code, px, py] of files) nodes.push({ id: 'scp-' + code.toLowerCase(), ...point(px, py) })
 

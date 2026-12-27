@@ -1,0 +1,102 @@
+import * as T from '../vendor/three.module.js'
+
+// Each leaflet is a folded blade, attached at the centre of a twig. Interleave
+// twigs so reducing the instance count thins the whole crown uniformly.
+export function canopy(scene, tips, time) {
+  const geometry = new T.InstancedBufferGeometry()
+  geometry.setAttribute(
+    'position',
+    new T.Float32BufferAttribute(
+      [
+        0, 0, 0, -1, 0.39, 0, 0, 0.39, 0.14, 1, 0.39, 0, -0.68, 0.71, 0, 0, 0.71, 0.08, 0.68, 0.71, 0, 0,
+        1, -0.13,
+      ],
+      3,
+    ),
+  )
+  geometry.setIndex([0, 1, 2, 0, 2, 3, 1, 4, 2, 2, 4, 5, 2, 5, 3, 3, 5, 6, 4, 7, 5, 5, 7, 6])
+  let seed = 713
+  const rand = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296
+  const starts = [],
+    ends = []
+  const bounds = new T.Box3()
+  for (let i = 0; i < 24; i++) {
+    for (const twig of tips) {
+      const t = (i * 0.618034 + rand() * 0.08) % 1
+      const k = (twig.length - 1) * t
+      const j = Math.floor(k)
+      const root = twig[j].c.clone().lerp(twig[j + 1].c, k - j)
+      const a = i * 2.4 + root.x * 3 + rand() * 0.77
+      const dir = twig[j + 1].c.clone().sub(twig[j].c).normalize()
+      dir.multiplyScalar(0.85).add(new T.Vector3(Math.cos(a), rand() - 0.23, Math.sin(a)))
+      dir.normalize().multiplyScalar(0.125 + 0.28 * rand())
+      bounds.expandByPoint(root)
+      starts.push(root.x, root.y, root.z, rand())
+      ends.push(dir.x, dir.y, dir.z, rand())
+    }
+  }
+  geometry.setAttribute('stem', new T.InstancedBufferAttribute(new Float32Array(starts), 4))
+  geometry.setAttribute('blade', new T.InstancedBufferAttribute(new Float32Array(ends), 4))
+  // Instanced offsets and wind aren't reflected in the base blade bounds.
+  bounds.min.y -= 3.4
+  geometry.boundingSphere = bounds.expandByScalar(1.3).getBoundingSphere(new T.Sphere())
+  const size = { value: 1 }
+  const material = new T.ShaderMaterial({
+    uniforms: { t: time, scale: size },
+    transparent: true,
+    side: T.DoubleSide,
+    depthWrite: false,
+    forceSinglePass: true,
+    vertexShader: `
+      attribute vec4 stem,blade;
+      uniform float t,scale;
+      varying vec2 f;
+      varying vec4 color;
+      void main() {
+        f=position.xy;
+        vec3 pos=stem.xyz;
+        float phase=stem.w*6.283185;
+        float wind=sin(t*1.2+pos.x*1.35+pos.z+phase*.34);
+        float fall=0.,fade=1.;
+        if (blade.w>.966) {
+          fall=fract(stem.w+t*(.113+.052*blade.x));
+          fade=1.-smoothstep(.52,1.,fall);
+          pos+=fall*vec3(.79*sin(t+phase),-3.25,.75*cos(t*.94+phase));
+        }
+        vec3 axis=normalize(blade.xyz);
+        vec3 right=normalize(cross(axis,vec3(0.,1.,0.)));
+        float turn=phase+.62*wind+fall*14.;
+        right=cos(turn)*right+sin(turn)*cross(right,axis);
+        vec3 fold=cross(axis,right);
+        float len=length(blade.xyz)*scale;
+        pos+=len*(f.x*right*.215+f.y*axis+fold*(position.z+wind*f.y*f.y*.33));
+        float light=.5+.5*dot(fold,normalize(vec3(-.45,.74,.35)));
+        float wave=.5+.5*sin(t*.81-pos.y*1.45+pos.z*.75+stem.w*2.);
+        vec3 indigo=vec3(.022,.095,.36);
+        vec3 ice=vec3(.31,.88,1.);
+        vec3 tint=mix(indigo,ice,.08+.84*light*light*wave);
+        tint+=vec3(.035,.13,.22)*blade.w;
+        color=vec4(tint,(.53+.26*wave)*fade);
+        gl_Position=projectionMatrix*modelViewMatrix*vec4(pos,1.);
+      }`,
+    fragmentShader: `
+      varying vec2 f;
+      varying vec4 color;
+      void main() {
+        float ridge=1.-smoothstep(.01,.075,abs(f.x));
+        float vein=pow(.5+.5*cos((f.y-abs(f.x)*.12)*49.),14.);
+        float fine=1.-smoothstep(.02,.085,fwidth(f.y));
+        vec3 glow=vec3(.22,.57,.7)*(ridge+.31*vein)*fine;
+        gl_FragColor=vec4(color.rgb*(.71+.29*f.y+.11*sign(f.x))+glow,color.a);
+        #include <colorspace_fragment>
+      }`,
+  })
+  const leaves = new T.Mesh(geometry, material)
+  leaves.name = 'Tree canopy'
+  leaves.renderOrder = -3
+  scene.add(leaves)
+  return (tier) => {
+    geometry.instanceCount = tips.length * [6, 12, 24][tier]
+    size.value = [1.8, 1.35, 1][tier]
+  }
+}

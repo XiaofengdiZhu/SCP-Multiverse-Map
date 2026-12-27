@@ -58,6 +58,8 @@ export default {
   'nav.out': '缩小',
   'nav.in': '放大',
   'nav.flightHint': 'WASD 移动    Q / E 升降',
+  'wiki.related': '相关资料（{language}）',
+  'wiki.library': '被放逐者之图书馆（{language}）',
   'wiki.local': '中文资料',
   'wiki.other': '{language}资料',
   'page.title': 'SCP · 多元宇宙星图',

@@ -1,4 +1,5 @@
 import { grid, meshLevels, levels } from './src/lod.js'
+import { canopy } from './src/tree-canopy.js'
 import * as THREE from './vendor/three.module.js';
 
 // A swept, fluted trunk. Each path specifies x, y, z and local radius.
@@ -7,7 +8,7 @@ export function tree(scene, king, courtOrigin) {
   let seed = 22951;
   const rand = () => ((seed = Math.imul(seed, 1664525) + 1013904223 >>> 0) / 4294967296);
   const V = THREE.Vector3, tau = Math.PI*2;
-  const strips = []
+  const strips = [], tips = []
   const verts = [], uvs = [], index = [], sparks = [], dust = [];
   const time = {value:0};
   function point(p, size, brightness) {
@@ -101,6 +102,9 @@ export function tree(scene, king, courtOrigin) {
           len*(.38+rand()*.47),width*.47,depth-1,root);
       }
     } else if(!root) {
+      // Frame Dreams, leave a clear window above the Serpent's head and keep
+      // the small lateral world at the right of the trunk free of foliage.
+      if (p.y>7 && (p.y<9.3 || p.y>12.6 || Math.abs(p.x) > 1.65)) tips.push(rings)
       for(let n=0;n<24;n++){
         const loc = p.clone().addScaledVector(new V(rand()-.5,rand()-.5,rand()-.5),rand()*1.46);
         point(loc, .026+rand()**4*.17,.32+rand()*.69);
@@ -166,11 +170,56 @@ export function tree(scene, king, courtOrigin) {
       [side*1.47,-10.02,z+1.22,.086],[side*1.26,-10.5,z+1.3,.005]
     ],24,12,1)
   }
+  // Drooping sprays break up the upright twigs. Append after all structural
+  // work so additional growth never shifts the root or court random stream.
+  const terminal = tips.length
+  for (let i=0; i<terminal; i+=3) {
+    const twig = tips[i]
+    const start = twig[twig.length-1].c
+    if (start.y<8.45 || Math.abs(start.x)<2.25) continue
+    const sign = Math.sign(start.x)
+    const len = .51+rand()*1.09
+    const depth = (rand()-.5)*.65
+    const spray = limb([
+      [...start.toArray(),.023],
+      [start.x+.24*sign,start.y-.08,start.z+depth*.46,.02],
+      [start.x+.43*sign,start.y-len*.52,start.z+depth,.013],
+      [start.x+.61*sign,start.y-len,start.z+depth*.87,.001]
+    ],8,5,1)
+    tips.push(spray)
+    point(spray[4].c,2.18,.12)
+  }
+  // Supporting boughs for the five fixed placements in src/worlds/index.js.
+  // Hang the two stations from their actual cable ends, not the camera pins.
+  limb([[-.62,-2.44,.28,.32],[-1.14,-2.06,.58,.17],[-1.45,-1.92,.91,.082],
+    [-1.74,-1.899,1.1,.048],[-1.892,-1.921,1.14,.003]],24,12,1)
+  limb([[-1.48,-5.26,.19,.28],[-2.09,-5.68,.6,.167],[-2.75,-5.96,1.17,.09],
+    [-3.22,-6.043,1.48,.052],[-3.5,-5.998,1.63,.004]],28,14,1)
+  // The bear leans out over a ledge. The other two platforms curve under
+  // the blue warehouse and the red castle between turns of the Serpent.
+  limb([[.55,-4.32,.59,.33],[1.15,-4.25,.97,.21],[1.71,-4.186,1.26,.123],
+    [1.99,-4.105,1.37,.072],[2.24,-4.059,1.38,.004]],24,14,1)
+  limb([[.69,-3.63,.2,.39],[1.57,-3.14,.4,.242],[2.16,-2.88,.64,.204],
+    [2.85,-2.824,.73,.131],[3.66,-2.782,.76,.012]],32,18,1)
+  limb([[.61,-.21,.15,.32],[1.28,-.041,.43,.26],[1.84,.14,.71,.213],
+    [2.45,.474,1.04,.155],[2.99,.585,1.25,.096],[3.35,.626,1.32,.005]],32,18,1)
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));
   geo.setAttribute('uv',new THREE.Float32BufferAttribute(uvs,2));
   geo.setIndex(index);
   geo.computeVertexNormals();
+  // Weld shading at the UV cut. Both ends must keep distinct UVs so grain
+  // doesn't interpolate backwards through the last sector of each ring.
+  const normals=geo.getAttribute('normal')
+  const seam=new V(), opposite=new V()
+  for (const [offset,rows,sides] of strips) {
+    for (let i=0; i<=rows; i++) {
+      const first=offset+i*(sides+1), last=first+sides
+      seam.fromBufferAttribute(normals,first).add(opposite.fromBufferAttribute(normals,last)).normalize()
+      normals.setXYZ(first,seam.x,seam.y,seam.z)
+      normals.setXYZ(last,seam.x,seam.y,seam.z)
+    }
+  }
   // Continuous world-space field shared by the wood and spores. Grain breaks
   // up its boundary so the corruption travels along individual bark fibres.
   const origin = {value:new V(king.x,king.y,king.z)}
@@ -205,31 +254,47 @@ export function tree(scene, king, courtOrigin) {
         float rim=pow(1.-clamp(dot(n,normalize(V)),0.,1.),2.);
         float light=.5+.5*dot(n,normalize(vec3(-.8,.55,.28)));
         float x=6.283185*f.x,y=f.y;
-        float a=x+.87*sin(x*2.+y*2.)+.16*sin(5.*x-y*4.);
+        // Annual ridges spread around lens-shaped knots. Only integer angular
+        // frequencies keep the full profile periodic across the UV cut.
+        float knot=.5+.5*cos(1.62*y+sin(x-y*.46)*1.7);
+        float grain=x+.42*sin(y*.91+x)+.91*sin(x+y*.37)*pow(knot,4.);
+        float a=grain+.43*sin(grain*2.+y*2.)+.1*sin(5.*grain-y*4.);
         float ribs=.5+.5*cos(a+.5*sin(y*3.));
-        float g=.5+.5*sin(3.*x+sin(a*2.)+y*1.5);
-        float strands=pow(g,14.)*.64+pow(ribs,9.)*.68;
-        float fine=sin(x*11.+a*4.+y*7.)*sin(23.*x-y*9.);
-        float pulse=.58+.42*cos(y*1.72-t*.78+sin(x));
+        float g=.5+.5*sin(3.*grain+sin(a*2.)+y*1.5);
+        float footprint=fwidth(x);
+        float nearDetail=1.-smoothstep(.033,.24,footprint);
+        float midDetail=1.-smoothstep(.12,.88,footprint);
+        float strands=mix(.236,pow(g,14.)*.64+pow(ribs,9.)*.68,midDetail);
+        float fine=sin(grain*11.+a*4.+y*7.)*sin(23.*grain-y*9.)*nearDetail;
+        float pulse=.58+.42*cos(y*1.72-t*.78+sin(a));
         float stain=distanceToKing+.082*sin(a)+.045*sin(y*3.+x)-.09*strands;
         float red=1.-smoothstep(.64,1.11,stain);
-        vec3 core=mix(vec3(.004,.035,.12),vec3(.08,.008,.048),red);
-        vec3 glow=mix(vec3(.043,.46,1.),vec3(.52,.038,.2),red);
-        vec3 ice=mix(vec3(.34,.91,1.),vec3(1.,.25,.38),red);
-        vec3 rgb=core+glow*(.28*light*light+.18*ribs+.08*fine+.38*rim);
-        rgb+=ice*(.7*rim+strands*(.11+.55*pulse)*(.18+.97*light));
-        rgb*=.65+.35*smoothstep(-7.,8.,h);
+        float crown=smoothstep(4.,11.,h);
+        float sap=pow(.5+.5*cos(y*1.51-t*1.3+.7*sin(grain+y)),9.);
+        float split=pow(.5+.5*cos(2.*grain+.35*sin(x*3.+y)),33.);
+        float vein=mix(.096,split,midDetail);
+        float hollow=pow(1.-ribs,4.)*midDetail;
+        vec3 core=vec3(.002,.015,.077);
+        vec3 glow=vec3(.023,.305,.91);
+        vec3 ice=vec3(.33,.88,1.);
+        vec3 rgb=core+glow*(.29*light*light+.13*ribs+.08*fine+.42*rim);
+        rgb+=ice*(.61*rim+strands*(.08+.45*pulse)*(.19+.95*light));
+        rgb*=1.-.64*hollow;
+        rgb+=mix(vec3(.076,.36,.84),ice,crown)*vein*(.21+sap*1.88);
+        rgb+=ice*crown*(.087+.44*rim+.31*sap);
+        rgb*=.69+.31*smoothstep(-7.,8.,h);
         float current=.52+.48*cos(distanceToKing*21.-t*1.65+.4*sin(y));
         vec3 charred=vec3(.028,.0005,.002)+vec3(.29,.002,.005)*(.31*light+.32*ribs+.11*fine);
         charred+=vec3(1.,.022,.009)*(.36*rim+(.104+.69*current)*strands);
         charred+=vec3(.74,.067,.019)*pow(ribs,26.)*pow(g,5.)*current;
-        gl_FragColor=vec4(mix(rgb,charred,red),.78+.17*rim+.045*red);
+        gl_FragColor=vec4(mix(rgb,charred,red),.75+.15*rim+.07*red-.1*hollow);
         #include <colorspace_fragment>
       }`
   });
   const mesh=new THREE.Mesh(geo,bark);
   mesh.renderOrder=-4;
   scene.add(mesh);
+  const leafDetail=canopy(scene,tips,time)
   const swarm=new THREE.BufferGeometry();
   swarm.setAttribute('position',new THREE.Float32BufferAttribute(sparks,3));
   swarm.setAttribute('seed',new THREE.Float32BufferAttribute(dust,2));
@@ -267,6 +332,8 @@ export function tree(scene, king, courtOrigin) {
   mesh.name = 'Tree of Knowledge'
   return (seconds,view)=>{
     time.value=seconds
-    mesh.geometry=wood[detail(view.pixels(mesh.position))]
+    const tier=detail(view.pixels(mesh.position))
+    mesh.geometry=wood[tier]
+    leafDetail(tier)
   }
 }

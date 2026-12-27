@@ -90,4 +90,5 @@ SCP Wiki 及其中译作品依 [CC BY-SA 3.0](https://creativecommons.org/licens
 | SCP-6747 | [CHAOS THEORY](https://scp-wiki.wikidot.com/scp-6747) | [混沌学说](https://scp-wiki-cn.wikidot.com/scp-6747) | Liryn, Placeholder McD, Ralliston, and syuzhet |
 | SCP-6800 | [The White Ashes](https://scp-wiki.wikidot.com/scp-6800) | [白灰纷纷](https://scp-wiki-cn.wikidot.com/scp-6800) | 见原文 |
 | SCP-6820 | [TERMINATION ATTEMPT](https://scp-wiki.wikidot.com/scp-6820) | [处决尝试](https://scp-wiki-cn.wikidot.com/scp-6820) | Placeholder McD, Liryn, syuzhet |
+| SCP-6996 | [Does the Red Moon Howl?](https://scp-wiki.wikidot.com/scp-6996) | [赤月是否嚎叫？](https://scp-wiki-cn.wikidot.com/scp-6996) | 见原文 |
 | SCP-7005 | [The Neon God](https://scp-wiki.wikidot.com/scp-7005) | [霓虹之神](https://scp-wiki-cn.wikidot.com/scp-7005) | Tufto |

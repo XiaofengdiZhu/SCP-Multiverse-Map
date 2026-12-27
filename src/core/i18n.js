@@ -14,14 +14,24 @@ export function createI18n(preferred) {
     return current.entries[n.id]?.[field] || fallback.entries[n.id]?.[field] || ''
   }
   function wiki(n) {
-    const entry = [current, ...locales].find((l) => l.entries[n.id]?.slug)
-    if (entry)
-      return {
-        url: entry.wikiBase + entry.entries[n.id].slug,
-        label: t(entry === current ? 'wiki.local' : 'wiki.other', {
-          language: current.messages['language.' + entry.id] || entry.short,
-        }),
-      }
+    const source = [current, ...locales].find((l) => {
+      const row = l.entries[n.id]
+      return row?.slug || row?.librarySlug
+    })
+    if (!source) return
+    const { slug, librarySlug, related } = source.entries[n.id]
+    const language = t('language.' + source.id)
+    const label = related
+      ? 'wiki.related'
+      : librarySlug
+        ? 'wiki.library'
+        : source === current
+          ? 'wiki.local'
+          : 'wiki.other'
+    return {
+      url: librarySlug ? 'https://wanderers-library.wikidot.com/' + librarySlug : source.wikiBase + slug,
+      label: t(label, { language }),
+    }
   }
   return {
     t,

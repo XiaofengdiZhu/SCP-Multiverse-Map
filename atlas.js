@@ -1,5 +1,6 @@
 import { createFocusProbe } from './src/focus.js'
-import { createRegion, placeRegion, court, scarlet } from './src/regions.js'
+import { createRegion, court } from './src/regions.js'
+import { placeAtlas, mapped } from './src/placements.js'
 import { lodView } from './src/lod.js'
 import { createCameraController } from './src/camera.js'
 import { createLayout } from './src/ui/layout.js'
@@ -22,7 +23,7 @@ import { navigation } from './src/core/history.js'
 import { detailSelection } from './selection.js'
 import { flightInput } from './flight.js'
 import { icon } from './icons.js'
-import { landmarks, noospheres } from './noosphere.js'
+import { noospheres } from './noosphere.js'
 import { searchIndex } from './search.js'
 import { orderCatalog } from './catalog.js'
 import * as T from './vendor/three.module.js'
@@ -68,15 +69,8 @@ const sun = new T.DirectionalLight(0xcceaff, 2)
 sun.position.set(-6, 10, 7)
 scene.add(sun)
 
-for (const n of nodes) if (landmarks[n.id]) [n.x, n.y, n.z] = landmarks[n.id]
-placeRegion(scarlet, nodes)
-const courtOrigin = placeRegion(court, nodes)
-const major = ['tree', 'serpent', 'king', 'alagadda', 'corbenic', 'mainline', ...Object.keys(landmarks)]
+const { courtOrigin, major, core, minor, miniatures } = placeAtlas(nodes)
 const pos = (n) => new V(n.x, n.y, n.z)
-const core = major.map((id) => nodes.find((n) => n.id === id))
-const minor = nodes.filter((n) => !major.includes(n.id))
-// Preserve the old SCP-239 index entry and bookmarks, without pointing at SCP-2317.
-const mapped = (n) => n.id !== 'scp-239'
 const { ordered, labelOrder } = orderCatalog(core, minor)
 const search = searchIndex(
   ordered,
@@ -88,31 +82,24 @@ const search = searchIndex(
   },
   invalidate,
 )
-const dust = new T.BufferGeometry().setFromPoints(minor.filter((n) => mapped(n) && !n.region).map(pos))
-scene.add(
-  new T.Points(
-    dust,
-    new T.PointsMaterial({ color: 0xffe4ac, size: 0.075, transparent: true, opacity: 0.8 }),
-  ),
-)
-
 const clamp = T.MathUtils.clamp
 const pins = prefs.bookmarks()
 const particles = []
 cosmos(scene)
 backdrop.background = scene.background
 const view = lodView()
+const cityAnchor = nodes.find((n) => n.id === court.id)
 const focusProbe = createFocusProbe([{ config: court, origin: courtOrigin }])
 const grow = tree(
     scene,
     nodes.find((n) => n.id === 'king'),
     courtOrigin,
   ),
-  animate = models(scene),
+  animate = models(scene, miniatures),
   pulse = noospheres(scene)
 const updateRegion = createRegion(court, courtOrigin, scene, scene.getObjectByName('Alagadda'))
 scene.traverse((o) => {
-  if (o.isPoints && o.geometry !== dust) particles.push(o.geometry)
+  if (o.isPoints) particles.push(o.geometry)
 })
 function toggleRender() {
   state.rendering = !state.rendering
@@ -329,14 +316,20 @@ function frame(t) {
     const hit = focusProbe.sample(cam, state.region, t)
     if (state.motion) state.clock += dt
     view.update(cam, state.H, state.quality)
-    const regionFrame = updateRegion(state.clock, view, hit, state.motion ? dt : Infinity)
+    const regionFrame = updateRegion(
+      state.clock,
+      view,
+      hit,
+      state.motion ? dt : Infinity,
+      framingOutside(cityAnchor, court.focusedDistance),
+    )
     const region = regionFrame.amount >= 0.5 ? court.id : null
     if (state.region !== region) {
       state.region = region
       invalidate()
     }
     if (regionFrame.amount < 1) {
-      pulse(state.clock)
+      pulse(state.clock, view)
       grow(state.clock, view)
       animate(state.clock, view, state.selected?.id)
     }
@@ -399,15 +392,16 @@ function toggleLanguage() {
 // Wire the views once. Only state and the camera change between frames.
 const dimensions = createLayout({ state, breakpoints, search, clamp })
 const { inset } = dimensions
-const { layout, initializeCamera, mode, aim, updateCamera, cameraChanged } = createCameraController({
-  state,
-  cam,
-  controls,
-  flight,
-  pos,
-  major,
-  dimensions,
-})
+const { layout, initializeCamera, mode, aim, updateCamera, cameraChanged, framingOutside } =
+  createCameraController({
+    state,
+    cam,
+    controls,
+    flight,
+    pos,
+    major,
+    dimensions,
+  })
 const shared = {
   state,
   canvas,

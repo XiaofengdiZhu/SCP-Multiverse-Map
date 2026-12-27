@@ -163,11 +163,11 @@ export function createRegion(config, origin, world, proxy) {
       })
     },
   }
-  return (time, view, hit, dt) => {
+  return (time, view, hit, dt, exteriorShot = false) => {
     const focused = hit === config.id
     const threshold = focused ? config.focusedDistance : config.proximityDistance
     const distance = view.distance(center)
-    const near = distance < threshold
+    const near = !exteriorShot && distance < threshold
     if (near || view.visible(center, 2)) {
       const tier = detail(near || (focused && distance < 16) ? Infinity : view.pixels(center, 2.4))
       const next = resolve(tier)

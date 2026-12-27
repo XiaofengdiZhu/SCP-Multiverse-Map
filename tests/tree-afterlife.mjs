@@ -1,0 +1,76 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { Scene, Vector3 } from '../vendor/three.module.js'
+import { nodes } from '../data.js'
+import { tree } from '../tree.js'
+import { afterlife, afterlifeRegion } from '../src/afterlife.js'
+import { placeRegion } from '../src/regions.js'
+
+function verify(geometry) {
+  for (const attribute of Object.values(geometry.attributes)) {
+    assert.ok(attribute.array.every(Number.isFinite))
+  }
+  assert.ok(geometry.index.array.every((i) => i < geometry.attributes.position.count))
+}
+
+test('Tree LOD preserves the trunk seam, twig distribution and deterministic motion clock', () => {
+  const scene = new Scene()
+  const draw = tree(
+    scene,
+    nodes.find((n) => n.id === 'king'),
+    nodes.find((n) => n.id === 'alagadda'),
+  )
+  const trunk = scene.getObjectByName('Tree of Knowledge')
+  const leaves = scene.getObjectByName('Tree canopy')
+  const counts = []
+  for (const pixels of [12, 35, 65, 12]) {
+    draw(5, { pixels: () => pixels })
+    verify(trunk.geometry)
+    verify(leaves.geometry)
+    assert.equal(leaves.material.uniforms.t.value, 5)
+    counts.push([trunk.geometry.index.count, leaves.geometry.instanceCount])
+  }
+  assert.deepEqual(counts[0], counts[3])
+  for (const key of [0, 1]) {
+    assert.ok(counts[0][key] < counts[1][key] && counts[1][key] < counts[2][key])
+  }
+  assert.equal(counts[2][1], leaves.geometry.attributes.stem.count)
+  for (const key of ['position', 'normal']) {
+    const attribute = trunk.geometry.attributes[key]
+    for (let i = 0; i <= 164; i++) {
+      const left = new Vector3().fromBufferAttribute(attribute, i * 81)
+      const right = new Vector3().fromBufferAttribute(attribute, i * 81 + 80)
+      assert.ok(left.distanceTo(right) < 1e-5)
+    }
+  }
+})
+
+test('All nine afterlife pins match their meshes through LOD, selection, pause and culling', () => {
+  const scene = new Scene()
+  const rows = nodes.map((n) => ({ ...n }))
+  placeRegion(afterlifeRegion, rows)
+  const draw = afterlife(scene)
+  assert.equal(scene.children.length, 9)
+  for (const [id, shot] of Object.entries(afterlifeRegion.shots)) {
+    const row = rows.find((n) => n.id === id)
+    const mesh = scene.getObjectByName(shot.node)
+    assert.ok(mesh.position.distanceTo(row) < 1e-6)
+    verify(mesh.geometry)
+    for (const [tier, pixels] of [
+      [0, 15],
+      [1, 90],
+      [2, 198],
+      [0, 15],
+    ]) {
+      draw(3, { visible: () => true, pixels: () => pixels })
+      assert.equal(mesh.geometry.drawRange.count, mesh.userData.counts[tier])
+    }
+    draw(3, { visible: () => true, pixels: () => 10 }, id)
+    assert.equal(mesh.geometry.drawRange.count, mesh.geometry.index.count)
+    const orientation = mesh.rotation.y
+    draw(3, { visible: () => true, pixels: () => 11 }, id)
+    assert.equal(mesh.rotation.y, orientation)
+  }
+  draw(7, { visible: () => false })
+  assert.ok(scene.children.every((n) => !n.visible))
+})

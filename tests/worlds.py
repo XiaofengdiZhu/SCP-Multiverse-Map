@@ -1,0 +1,114 @@
+"""Atlas integration, paused WebGL. Optional IDs capture one frame per shot."""
+
+import os
+from pathlib import Path
+import sys
+from playwright.sync_api import sync_playwright
+
+folder = Path("temp/batch")
+folder.mkdir(parents=True, exist_ok=True)
+os.environ["TMP"] = os.environ["TEMP"] = str(folder.resolve())
+probe = """
+window.guardAndPick=()=>{
+      const id='map-414-2455'
+      show(id,false)
+      const guard=()=>framingOutside(cityAnchor,court.focusedDistance)
+      if(!guard())return false
+      controls.target.x+=.3
+      if(guard())return false
+      show('map-1342-857',false)
+      state.detailHidden=true
+      state.density=0
+      draw()
+      return state.zones.some(z=>z.key==='object:map-1342-857')
+    }
+window.inventory=()=>nodes.map(n=>[n.id,n.region,n.art,n.x,n.y,n.z,n.scale])
+window.blocked=()=>{
+ const city=nodes.find(n=>n.id==='alagadda')
+ const probe=createFocusProbe([{config:court,origin:courtOrigin}])
+ return nodes.filter((n,i)=>{
+   if(!n.shot||n.region===court.id)return false
+   show(n.id,false)
+   const hit=probe.sample(cam,null,1000*i)
+   return view.distance(city)<(hit?6:4) && !framingOutside(city,court.focusedDistance)
+ }).map(n=>n.id)
+}
+window.show=(id,render=true,angle=0)=>{
+ const n=nodes.find(n=>n.id===id)
+ focus(n,false)
+ updateCamera(performance.now()+1000,0)
+ if(angle){
+   cam.position.sub(controls.target).applyAxisAngle(new V(0,1,0),angle).add(controls.target)
+   cam.lookAt(controls.target)
+ }
+ view.update(cam,state.H,state.quality)
+ if(render){
+  grow(1,view)
+  pulse(1,view)
+  animate(1,view,id)
+  state.rendering=true
+  renderer.render(scene,cam)
+  draw()
+  state.rendering=false
+ }
+ const p=n?pos(n).project(cam):new V()
+ return [p.x,p.y,p.z,renderer.info.render.calls,renderer.info.render.triangles]
+}
+"""
+with sync_playwright() as pw:
+    browser = pw.chromium.launch()
+    page = browser.new_page(viewport={"width": 1060, "height": 720})
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
+    page.add_init_script("localStorage['scp-atlas:v1:motion']='off'")
+    page.route(
+        "**/atlas.js",
+        lambda r: r.fulfill(
+            content_type="application/javascript",
+            body=Path("atlas.js").read_text(encoding="utf8") + probe,
+        ),
+    )
+    page.goto("http://127.0.0.1:8712/?render=0")
+    assert not errors, errors
+    items = page.evaluate("inventory()")
+    print(
+        "Objects",
+        len(items),
+        "Tableaux",
+        sum(i[2] == "tableau" for i in items),
+        "Spheres",
+        sum(i[2] == "sphere" for i in items),
+    )
+    assert {i[0] for i in items if not i[1]} == {"tree", "scp-239", "scp-999"}
+    for key in sys.argv[1:] or [
+        "home",
+        "scp-3812",
+        "scp-3008",
+        "map-1342-857",
+        "serpent",
+        "voru",
+    ]:
+        if key == "phone":
+            page.set_viewport_size({"width": 390, "height": 844})
+            page.wait_for_timeout(150)
+            continue
+        entry, _, angle = key.partition("@")
+        result = page.evaluate("([id,a])=>show(id,true,a)", [entry, float(angle or 0)])
+        assert not errors, errors
+        print(key, result[3:], flush=True)
+        if sys.argv[1:]:
+            page.screenshot(path=str(folder / (key + ".jpg")), quality=93)
+    for w, h in [(1100, 760), (390, 844), (740, 360)]:
+        page.set_viewport_size({"width": w, "height": h})
+        page.wait_for_timeout(150)
+        failures = page.evaluate(
+            """inventory().filter(([id,region])=>region && show(id,false).slice(0,3).some(v=>!Number.isFinite(v)||Math.abs(v)>=1))"""
+        )
+        assert not failures, failures
+        assert not page.evaluate("blocked()")
+    page.set_viewport_size({"width": 1100, "height": 760})
+    page.wait_for_timeout(150)
+    assert page.evaluate("guardAndPick()")
+    assert not errors, errors
+    browser.close()

@@ -25,6 +25,19 @@ export function createCameraController({ state, cam, controls, flight, pos, majo
       flight.focus()
     } else controls.update()
   }
+  // An adjacent diorama may have a camera inside the city's proximity sphere.
+  // Keep its exterior visible while orbiting that exact pivot. Panning or
+  // flying releases the shot, regardless of which entry remains selected.
+  let shotPivot
+  function framingOutside(region, radius) {
+    return (
+      !!shotPivot &&
+      !state.fly &&
+      region.id !== shotPivot.region &&
+      shotPivot.point.distanceToSquared(region) < radius * radius &&
+      (state.tween?.p ?? controls.target).distanceToSquared(shotPivot.point) < 1e-6
+    )
+  }
   function aim(n) {
     const p = n ? pos(n) : target()
     let dist =
@@ -46,7 +59,8 @@ export function createCameraController({ state, cam, controls, flight, pos, majo
       dist = Math.max(9.35, 0.36 + state.H * Math.max(6.91 / freeWidth, 8.95 / freeHeight))
       p.y += 0.28 - (portrait ? dist * 0.193 : 0)
     } else if (n && !sideCard()) p.y -= dist * 0.16
-    const low = n?.id === 'voru' || n?.id === 'map-633-3556'
+    shotPivot = n?.shot ? { region: n.region, point: p.clone() } : null
+    const low = n?.id === 'voru'
     state.tween = {
       start: performance.now(),
       a: cam.position.clone(),
@@ -92,5 +106,5 @@ export function createCameraController({ state, cam, controls, flight, pos, majo
     lastProjection.copy(camera.projectionMatrix)
     return true
   }
-  return { layout, initializeCamera, mode, aim, updateCamera, cameraChanged }
+  return { layout, initializeCamera, mode, aim, updateCamera, cameraChanged, framingOutside }
 }

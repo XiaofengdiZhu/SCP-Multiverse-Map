@@ -1,4 +1,7 @@
-import { grid, meshLevels, levels } from './src/lod.js'
+import { worlds } from './src/worlds/index.js'
+import { mainline } from './src/worlds/mainline.js'
+import { afterlife } from './src/afterlife.js'
+import { serpent } from './src/serpent.js'
 import {nodes} from './data.js'
 import {scarletKing} from './src/scarlet-king.js'
 import {abyss} from './abyss.js'
@@ -9,7 +12,8 @@ const up = V(0,1,0)
 const tau = Math.PI * 2
 
 // Batch repeated details locally, so a close camera can cull other regions.
-export function models(scene) {
+export function models(scene,miniatures) {
+  const updateWorlds=worlds(scene,miniatures)
   let seed = 191
   const rand = () => (seed=seed*16807%2147483647)/2147483647
   const lit = new THREE.MeshStandardMaterial({vertexColors:false, roughness:.47, metalness:.22})
@@ -72,98 +76,10 @@ export function models(scene) {
     group.add(obj)
     return obj
   }
-  const gold=0xffb752, lemon=0xffedac, cyan=0x62ffed, night=0x06172a
+  const gold=0xffb752, lemon=0xffedac, night=0x06172a
 
-  region('Serpent',0,0,0)
-  const path=[]
-  for(let i=0;i<=96;i++){
-    const t=i/96, a=1.3+t*(tau*2-2.52), r=1.93+.13*Math.cos(2*a)
-    path.push(V(r*Math.sin(a),-3.65+t*8.18,r*Math.cos(a)))
-  }
-  path.push(V(-1.95,4.99,.91),V(-2.14,5.34,1.1),V(-2.5,5.55,1.24))
-  const curve=new THREE.CatmullRomCurve3(path)
-  const body=new THREE.TubeGeometry(curve,300,1,24,false)
-  const {position,normal}=body.attributes
-  const colors=[]
-  const radius=t=>.018+.316*Math.pow(Math.min(t*2.4,1),.72)
-  for(let i=0;i<=300;i++){
-    const t=i/300,p=curve.getPointAt(t)
-    for(let j=0;j<=24;j++){
-      const k=i*25+j,n=V().fromBufferAttribute(normal,k)
-      const pat=Math.abs(Math.cos(i*.46+j*.54)*Math.sin(i*.46-j*.54))
-      const col=new THREE.Color(0x035778).lerp(new THREE.Color(0x10ffe5),.2+.42*pat+.21*n.y)
-      if(n.y<-.7)col.set(0x92eede)
-      colors.push(col.r,col.g,col.b)
-      const v=p.clone().addScaledVector(n,radius(t))
-      position.setXYZ(k,v.x,v.y,v.z)
-    }
-  }
-  body.setAttribute('color',new THREE.Float32BufferAttribute(colors,3))
-  const coils=new THREE.Mesh(body,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.32,emissive:0x013544}))
-  group.add(coils)
-  const bodies=meshLevels(body,(indices,step)=>grid(indices,0,300,24,step,{reverse:true}))
-  for(let i=1;i<144;i++){
-    const t=i/144,p=curve.getPointAt(t),r=radius(t),tan=curve.getTangentAt(t)
-    const out=V().crossVectors(tan,up).normalize(), dorsal=V().crossVectors(out,tan)
-    for(const side of [-1,1]){
-      const v=p.clone().addScaledVector(out,side*r*.98)
-      detail('gem',i%6===0?lemon:cyan,v.x,v.y,v.z,.055,r*.24,.12,true).quaternion.setFromUnitVectors(V(0,0,1),tan)
-    }
-    const v=p.clone().addScaledVector(dorsal,r*.88)
-    if(t<.965)spike(v,v.clone().addScaledVector(tan,-r*.79).addScaledVector(dorsal,r*.58),r*.21,i%5===0?gold:cyan,true)
-  }
+  const updateSerpent=serpent(scene,nodes)
 
-  const head=region('Serpent head',-2.55,5.6,1.25)
-
-  head.rotation.y=-.97
-  head.rotation.x=-.12
-  // Cross sections widen behind the eyes and taper to a flattened snout.
-  const scales=[],skin=[],faces=[]
-  const profile=[[-.43,.18,.17],[-.24,.34,.31],[0,.43,.347],[.21,.41,.31],[.47,.325,.257],[.72,.279,.17],[.86,.24,.139],[.95,.131,.09],[.987,.007,.01]]
-  const rings=56, sides=64
-  for(let i=0;i<=rings;i++){
-    const u=i/rings*(profile.length-1)
-    const k=Math.min(profile.length-2,Math.floor(u))
-    const [z,w,h]=profile[k].map((a,j)=>THREE.MathUtils.lerp(a,profile[k+1][j],u-k))
-    for(let j=0;j<sides;j++){
-      const a=tau*j/sides, y=Math.sin(a)
-      const tile=Math.cos(16*a+Math.PI*Math.floor(i/4))*.5+.5
-      const f=1+.016*tile*Math.sin(Math.PI*(i%4)/4)
-      const mouth=-.107+.042*Math.cos(z*4.7)
-      const pigment=new THREE.Color(y<-.16?0xb1f9e8:y<-.06?night:0x007578)
-      if(y>=-.06)pigment.lerp(new THREE.Color(0x33ece0),.16+.46*tile+.14*Math.cos(i*1.57))
-      const elevation=y*(y>0?1.16:.58)*h*f
-      skin.push(w*Math.cos(a)*f,mouth+elevation,z)
-      scales.push(pigment.r,pigment.g,pigment.b)
-      if(i){
-        const b=i*sides+j,c=i*sides+(j+1)%sides
-        faces.push(b,b-sides,c,c,b-sides,c-sides)
-      }
-    }
-  }
-  const skull=new THREE.BufferGeometry()
-  skull.setAttribute('position',new THREE.Float32BufferAttribute(skin,3))
-  skull.setAttribute('color',new THREE.Float32BufferAttribute(scales,3))
-  skull.setIndex(faces);skull.computeVertexNormals()
-  const face=new THREE.Mesh(skull,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.33,emissive:0x00202a}))
-  head.add(face)
-  const heads=meshLevels(skull,(indices,step)=>grid(indices,0,rings,sides,step,{wrap:true}))
-  const snakeDetail=levels(28,60), headDetail=levels(32,66)
-  for(const s of [-1,1]){
-    detail('sphere',night,s*.344,.066,.334,.098,.127,.139)
-    detail('sphere',gold,s*.374,.068,.348,.091,.104,.11,true)
-    detail('sphere',night,s*.456,.071,.375,.018,.098,.023,true)
-    detail('sphere',lemon,s*.456,.121,.402,.015,.016,.017,true)
-    detail('sphere',night,s*.178,-.028,.817,.025,.016,.042)
-  }
-  const tongue=new THREE.Group()
-  tongue.position.set(0,-.142,.915)
-  head.add(tongue)
-  const tongueMat=new THREE.MeshBasicMaterial({color:0xff506f})
-  for(const s of [-1,1]){
-    const fork=new THREE.CatmullRomCurve3([V(0,0,0),V(0,-.034,.24),V(0,-.012,.45),V(s*.054,.025,.61),V(s*.18,.039,.865)])
-    tongue.add(new THREE.Mesh(new THREE.TubeGeometry(fork,28,.013,7),tongueMat))
-  }
   const king=nodes.find(n=>n.id==='king')
   const kingProxy=region('Scarlet King proxy',king.x,king.y,king.z)
   const red=0xe41631, ruby=0x810e21, hot=0xff5532
@@ -225,39 +141,16 @@ export function models(scene) {
     }
   }
 
-  region('Corbenic',3.55,-.6,1.1)
-  for(let i=0;i<52;i++){
-    const x=rand()*2.95-1.46,z=rand()*.8-.4,h=.29+rand()*.59
-    detail('gem',0x395659,x,-.35,z,.41,rand()*.42+.28,.31)
-    detail('column',0x5c3240,x,-.03,z,.023,h*.6)
-    for(let j=0;j<3;j++)detail('spire',[0x146763,0x52b89d,0xafffcf][j],x,h*(.22+j*.19),z,h*(.22-j*.04),h*.57)
-  }
-
-  const galaxy=region('Mainline',2.25,6.65,2.5)
-  galaxy.rotation.x=.5
-  aura(gold,0,0,0,3.7,.88)
-  detail('sphere',lemon,0,0,0,.23,.23,.23,true)
-  const stars=[],hues=[]
-  for(let i=0;i<3600;i++){
-    const r=Math.pow(rand(),1.55),a=r*5+i%3*tau/3+rand()*.52
-    stars.push(r*Math.cos(a)+rand()*.08-.04,(rand()-.5)*.14,r*Math.sin(a))
-    hues.push(1,.53+rand()*.46,.25+rand()*.42)
-  }
-  const geo=new THREE.BufferGeometry()
-  geo.setAttribute('position',new THREE.Float32BufferAttribute(stars,3))
-  geo.setAttribute('color',new THREE.Float32BufferAttribute(hues,3))
-  galaxy.add(new THREE.Points(geo,new THREE.PointsMaterial({size:.024,vertexColors:true,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending})))
-
+  const updateAfterlife=afterlife(scene)
+  const updateGalaxy=mainline(scene,nodes.find(n=>n.id==='mainline'),map)
   flush()
   const tide=abyss(scene,rand,king)
   return (t,view,selected)=>{
+    updateAfterlife(t,view,selected)
     tide(t,view)
-    coils.geometry=bodies[snakeDetail(view.pixels(coils.position))]
-    face.geometry=heads[headDetail(view.pixels(head.position))]
-    tongue.scale.z=.32+.67*Math.pow(.5+.5*Math.sin(t*2.15),2)
-    tongue.rotation.x=.12*Math.sin(t*12)
-    galaxy.rotation.y=.14*t
-    head.position.y=5.6+.046*Math.sin(t*.86)
+    updateSerpent(t,view)
+    updateGalaxy(t,view)
+    updateWorlds(t,view)
     updateKing(t,view,selected)
     flame.material.opacity=.77+.09*Math.sin(2*t)
   }
