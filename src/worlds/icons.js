@@ -312,6 +312,138 @@ export function icons(id, p, rod) {
       )
       break
     }
+    case '750-2525': {
+      // A bat-wielding D-Class figure in the black opening of 2Q2-W1E-R18.
+      glow(0x050510, 0, 0, -0.05, 0.79, 0.99, 0.22)
+      loop(0x6188ad, 0, 0, -0.04, 0.8, 1, 0.25)
+      const suit = 0xf67221
+      sphere(suit, 0, -0.056, 0.105, 0.205, 0.321, 0.144)
+      sphere(pearl, 0, 0.151, 0.118, 0.224, 0.2, 0.19)
+      for (const k of signs) {
+        p('cone', 0xb47c48, k * 0.076, 0.245, 0.113, 0.084, 0.107, 0.084, 0, 0, -k * 0.27)
+        sphere(ink, k * 0.048, 0.17, 0.202, 0.029, 0.043, 0.021)
+        rod(suit, [k * 0.053, -0.145, 0.11], [k * 0.094, -0.373, 0.136], 0.077)
+        rod(suit, [k * 0.087, 0.032, 0.108], [k * 0.17, -0.114, 0.153], 0.06)
+        box(ink, k * 0.095, -0.376, 0.151, 0.087, 0.046, 0.139)
+      }
+      sphere(0x692713, 0, 0.131, 0.215, 0.036)
+      rod(0xc69c72, [-0.13, -0.08, 0.16], [-0.341, -0.251, 0.18], 0.034)
+      rod(pearl, [-0.23, -0.166, 0.17], [-0.36, -0.269, 0.19], 0.055)
+      break
+    }
+    case '1145-2690': {
+      // Interlocking corridors with rooms opening onto an interior courtyard.
+      for (let i = 0; i < 4; i++) {
+        const a = (i * Math.PI) / 2
+        const x = 0.217 * Math.cos(a),
+          z = 0.217 * Math.sin(a)
+        box(0xdbdfcb, x, -0.103, z, 0.157, 0.47, 0.59, 0, -a)
+        for (let j = -1; j <= 1; j++) {
+          const dx = Math.cos(a) * 0.081 - Math.sin(a) * j * 0.165
+          const dz = Math.sin(a) * 0.081 + Math.cos(a) * j * 0.165
+          box(ink, x + dx, -0.094, z + dz, 0.019, 0.294, 0.128, 0, -a)
+          p('+box', 0x8efa76, x + dx, 0.084, z + dz, 0.022, 0.024, 0.119, 0, -a)
+          box(
+            0x49994b,
+            x - Math.sin(a) * j * 0.165,
+            0.142,
+            z + Math.cos(a) * j * 0.165,
+            0.137,
+            0.018,
+            0.146,
+            0,
+            -a,
+            0,
+            2,
+          )
+        }
+      }
+      break
+    }
+    case '6747-a1': {
+      glow(0x02010c, 0, 0, 0, 0.37)
+      radial(7, (x, y, a) => {
+        const points = []
+        for (let i = 0; i <= 7; i++) {
+          const r = 0.143 + i * 0.048
+          points.push([r * Math.cos(a + i * 0.21), r * Math.sin(a + i * 0.21), -0.024 * i])
+        }
+        link(0xc1b0fa, points, 0.014, true)
+      })
+      break
+    }
+    case '3890': {
+      // The windswept plain, colonnade and free-standing red lintel.
+      sphere(0xe2ae72, 0, -0.3, 0, 0.97, 0.171, 0.77)
+      for (let i = 0; i < 5; i++) {
+        const x = -0.39 + i * 0.055
+        p('tube', pearl, x, -0.141, -0.075, 0.037, 0.24, 0.037)
+        box(pearl, x, -0.015, -0.075, 0.055, 0.027, 0.058)
+      }
+      box(pearl, -0.286, 0.009, -0.075, 0.29, 0.033, 0.072, 0, 0, 0.047)
+      for (const k of signs)
+        box(0x9b3720, 0.153 + k * 0.099, -0.056, 0, 0.057, 0.397, 0.098, 0, 0, 0.114)
+      box(0xbe4620, 0.124, 0.133, 0, 0.344, 0.082, 0.137, 0, 0, -0.114)
+      box(0x50434b, 0.357, -0.128, 0.034, 0.121, 0.225, 0.145, 0, 0, -0.48)
+      sphere(ink, -0.066, -0.09, 0.146, 0.042)
+      rod(ink, [-0.066, -0.118, 0.146], [-0.066, -0.234, 0.146], 0.028)
+      for (let i = 0; i < 13; i++)
+        p(
+          'rock',
+          0xbb804c,
+          0.38 * Math.sin(3 * i),
+          -0.226,
+          0.24 * Math.cos(4 * i),
+          0.05,
+          0.035,
+          0.06,
+          0,
+          i,
+          0,
+          2,
+        )
+      break
+    }
+    case '3004': {
+      // Stained-glass cicada resting over ranks of narrow stone spires.
+      // Step the foundations down the slope, with each pier set into the bark.
+      for (let i = -6; i <= 6; i++) {
+        const x = i * 0.058
+        const base = -0.48 - 0.55 * x
+        const top = -0.22 - 0.2 * x + 0.055 * Math.cos(i * 0.82) ** 2
+        box(0x777489, x, (top + base) / 2, -0.06, 0.048, top - base, 0.14)
+        p('cone', gold, x, top + 0.042, -0.06, 0.066, 0.092, 0.078)
+      }
+      for (let i = 0; i < 8; i++) {
+        const r = 0.146 + 0.086 * Math.sin((Math.PI * i) / 8)
+        sphere(i % 2 ? ink : gold, 0.228 - i * 0.077, 0.021, 0, 0.119, r, r)
+      }
+      sphere(0x392332, 0.258, 0.04, 0, 0.23, 0.239, 0.237)
+      for (const k of signs) {
+        sphere(0xc02527, 0.306, 0.081, k * 0.09, 0.101)
+        rod(ink, [0.322, 0.113, k * 0.04], [0.418, 0.211, k * 0.097], 0.012)
+        for (let i = 0; i < 3; i++) {
+          const x = 0.204 - 0.127 * i
+          link(
+            ink,
+            [
+              [x, 0.01, k * 0.057],
+              [x + 0.06, -0.031, k * 0.114],
+              [x - 0.03, -0.167, k * 0.139],
+            ],
+            0.019,
+          )
+        }
+        sphere(0x56b8cb, -0.083, 0.193, k * 0.151, 0.704, 0.166, 0.047, k * 0.31, 0, -0.246)
+        for (let j = 0; j <= 6; j++) {
+          const x = 0.188 - j * 0.089,
+            y = 0.134 + j * 0.022
+          rod(gold, [x, y - 0.047, k * 0.178], [x - 0.1, y + 0.071, k * 0.17], 0.012, true, 2)
+        }
+        rod(gold, [0.23, 0.14, k * 0.19], [-0.37, 0.333, k * 0.19], 0.017, true)
+      }
+      break
+    }
     case '1138-2579': {
       // The tree-side bear leans towards the right, including its feet.
       const fur = 0x955330

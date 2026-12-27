@@ -32,11 +32,17 @@ window.guardAndPick=()=>{
       if(!guard())return false
       controls.target.x+=.3
       if(guard())return false
-      show('map-1342-857',false)
-      state.detailHidden=true
-      state.density=0
-      draw()
-      return state.zones.some(z=>z.key==='object:map-1342-857')
+      const ids=['map-1342-857','map-750-2525','map-1145-2690','scp-6747-a1',
+                 'map-423-2931','map-317-2642','scp-3890','scp-3004','map-1138-2579']
+      return ids.every(key=>{
+        show(key,false)
+        state.detailHidden=true
+        state.density=0
+        state.rendering=true
+        draw()
+        state.rendering=false
+        return state.zones.some(z=>z.key==='object:'+key)
+      })
     }
 window.inventory=()=>nodes.map(n=>[n.id,n.region,n.art,n.x,n.y,n.z,n.scale])
 window.blocked=()=>{

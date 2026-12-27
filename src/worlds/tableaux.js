@@ -88,7 +88,6 @@ export function tableau(id, p, rod, c) {
     case '4028':
     case '2747':
     case '4485':
-    case '3890':
     case '3999':
     case '150-106':
     case '161-207':
@@ -191,13 +190,8 @@ export function tableau(id, p, rod, c) {
       break
     }
     case '2935':
-    case '66-2805':
-    case '3004': {
+    case '66-2805': {
       mask(0, 0.04, 0, 0.55)
-      if (id === '3004') {
-        for (let i of [-1, 1]) orb(gold, i * 0.23, 0.008, 0.19, 0.21, 0.52, 0.064, 0, 0, -i * 0.77)
-        orb(ink, 0, 0.04, 0.25, 0.107, 0.36, 0.09)
-      }
       break
     }
     case '6269':
@@ -432,10 +426,16 @@ export function tableau(id, p, rod, c) {
         for (let j = -1; j <= 1; j++) pine(j * 0.172, -0.12, 0, 0.32 + 0.12 * Math.cos(2 * j), 0x328271)
       else if (id === '317-2642')
         for (const k of [-1, 1]) {
-          const col = k === 1 ? 0xe885ad : silver
-          orb(col, k * 0.081, 0.109, 0, 0.089)
-          rod(col, [k * 0.081, 0.068, 0], [k * 0.081, -0.094, 0], 0.044)
-          rod(col, [k * 0.081, 0.04, 0], [0, 0.01, 0], 0.018)
+          const col = k === 1 ? 0xf492bb : silver
+          const x = k * 0.109,
+            y = k === 1 ? 0.139 : 0.205
+          orb(col, x, y, 0, 0.097, 0.109, 0.097)
+          if (k === 1) orb(0x9b4174, x, y + 0.024, -0.02, 0.122, 0.103, 0.097)
+          orb(col, x, y - 0.126, 0, 0.093, 0.16, 0.066)
+          rod(col, [x, y - 0.083, 0], [0, 0.039, 0.036], 0.024)
+          rod(col, [x, y - 0.083, 0], [x + k * 0.074, y - 0.213, 0.018], 0.024)
+          for (const leg of [-1, 1])
+            rod(col, [x + leg * 0.018, y - 0.18, 0], [x + leg * 0.046, -0.103, 0], 0.033)
         }
       else
         for (let j = -3; j <= 3; j++)
@@ -452,10 +452,28 @@ export function tableau(id, p, rod, c) {
       break
     }
     case '423-2931': {
-      glow(0xff872b, 0, 0, 0, 0.26, 0.75, 0.23)
-      radial(16, 0.188, (x, z, a, i) =>
-        p('+gem', i % 2 ? gold : 0xf87225, x, 0.209 * Math.sin(a * 3), z, 0.03, 0.181, 0.031),
-      )
+      // Seven amber silhouettes about a common shaft of light.
+      glow(0xff8222, 0, 0, 0, 0.16, 0.78, 0.16)
+      p('+gem', 0xffefad, 0, 0, 0, 0.19, 0.74, 0.19)
+      radial(7, 0.235, (x, z, a, i) => {
+        const y = 0.14 * Math.cos(a * 2)
+        const hue = i === 3 ? 0xffef99 : 0xff7118
+        glow(hue, x, y + 0.127, z, 0.068)
+        p('+gem', hue, x, y - 0.052, z, 0.078, 0.31, 0.078)
+        p('+gem', 0xff4924, x, y - 0.224, z, 0.023, 0.067, 0.023, 0, 0, 0, 2)
+        for (const k of [-1, 1]) {
+          rod(
+            gold,
+            [x, y + 0.03, z],
+            [x + k * 0.07 * Math.cos(a), y + 0.118, z - k * 0.07 * Math.sin(a)],
+            0.013,
+            true,
+            2,
+          )
+        }
+      })
+      for (const k of [-1, 1])
+        ring(0xff9b40, 0, k * 0.19, 0, 0.54, 0.54, 0.54, Math.PI / 2 + k * 0.33, 0, 0, 2)
       break
     }
     case '1730':

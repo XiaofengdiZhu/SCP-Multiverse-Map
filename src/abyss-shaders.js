@@ -67,6 +67,9 @@ export function tarMaterial(uniforms, pale = false) {
           vec3 c=mix(vec3(.17,.27,.45),vec3(.96,.97,.91),.55+.38*line);
           c+=.24*strip+.32*fresnel;
           c*=.55+.45*smoothstep(-11.,-10.3,world.y);
+          // The long white stream picks up light from the seven embers.
+          float amber=smoothstep(-7.32,-6.28,world.y);
+          c=mix(c,vec3(1.,.32+.14*line,.045),amber);
         #else
           vec3 c=vec3(.009,.01,.021)+vec3(.083,.128,.195)*fresnel;
           c+=vec3(.35,.51,.69)*strip*(.21+.79*fresnel);

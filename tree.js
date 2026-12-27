@@ -1,3 +1,4 @@
+import { lowerRoots, nevermeant } from './src/lower-roots.js'
 import { createTreeOcclusion } from './src/tree-occlusion.js'
 import { stem, boughs, centerline, radiusAt } from './src/crown.js'
 import { grid, meshLevels, levels } from './src/lod.js'
@@ -180,21 +181,20 @@ export function tree(scene, king, courtOrigin) {
     tips.push(spray)
     point(spray[4].c,2.18,.12)
   }
-  // Supporting boughs for the five fixed placements in src/worlds/index.js.
+  // Supporting boughs under the upper roots.
   // Hang the two stations from their actual cable ends, not the camera pins.
   limb([[-.62,-2.44,.28,.32],[-1.14,-2.06,.58,.17],[-1.45,-1.92,.91,.082],
     [-1.74,-1.899,1.1,.048],[-1.892,-1.921,1.14,.003]],24,12,1)
-  limb([[-1.48,-5.26,.19,.28],[-2.09,-5.68,.6,.167],[-2.75,-5.96,1.17,.09],
-    [-3.22,-6.043,1.48,.052],[-3.5,-5.998,1.63,.004]],28,14,1)
-  // The bear leans out over a ledge. The other two platforms curve under
-  // the blue warehouse and the red castle between turns of the Serpent.
-  limb([[.55,-4.32,.59,.33],[1.15,-4.25,.97,.21],[1.71,-4.186,1.26,.123],
-    [1.99,-4.105,1.37,.072],[2.24,-4.059,1.38,.004]],24,14,1)
-  limb([[.69,-3.63,.2,.39],[1.57,-3.14,.4,.242],[2.16,-2.88,.64,.204],
+  limb([[.69,-3.63,.2,.39],[1.53,-2.91,.4,.194],[2.16,-2.73,.5,.151],
     [2.85,-2.824,.73,.131],[3.66,-2.782,.76,.012]],32,18,1)
   limb([[.61,-.21,.15,.32],[1.28,-.041,.43,.26],[1.84,.14,.71,.213],
     [2.45,.474,1.04,.155],[2.99,.585,1.25,.096],[3.35,.626,1.32,.005]],32,18,1)
+  lowerRoots(limb)
+  const paleStart = verts.length / 3
+  nevermeant(limb)
   const geo = new THREE.BufferGeometry();
+  const pale = new Uint8Array(verts.length / 3).fill(1, paleStart)
+  geo.setAttribute('pale', new THREE.BufferAttribute(pale, 1));
   geo.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));
   geo.setAttribute('uv',new THREE.Float32BufferAttribute(uvs,2));
   geo.setIndex(index);
@@ -217,7 +217,7 @@ export function tree(scene, king, courtOrigin) {
   const infection = `
     uniform vec3 origin;
     float reach(vec3 pos) {
-      vec3 d=(pos-origin)*vec3(.191,.266,.225);
+      vec3 d=(pos-origin)*vec3(.244,.317,.268);
       d.z+=.135;
       return length(d)+.055*sin(pos.x*2.8+pos.y*2.1)*sin(3.*pos.z-pos.y);
     }
@@ -225,13 +225,15 @@ export function tree(scene, king, courtOrigin) {
   const bark = new THREE.ShaderMaterial({
     uniforms:{t:time,origin},transparent:true,
     vertexShader:`
+      attribute float pale;
       varying vec2 f;
       varying vec3 N,V;
-      varying float h, distanceToKing;
+      varying float h, distanceToKing, ivory;
       ${infection}
       void main(){
         distanceToKing=reach(position);
         vec4 p=modelViewMatrix*vec4(position,1.);
+        ivory=pale*smoothstep(1.6,3.4,-position.x);
         f=uv;N=normalMatrix*normal; V=-p.xyz;h=position.y;
         gl_Position=projectionMatrix*p;
       }`,
@@ -239,7 +241,7 @@ export function tree(scene, king, courtOrigin) {
       uniform float t;
       varying vec2 f;
       varying vec3 N,V;
-      varying float h, distanceToKing;
+      varying float h, distanceToKing, ivory;
       void main(){
         vec3 n=normalize(N);
         float rim=pow(1.-clamp(dot(n,normalize(V)),0.,1.),2.);
@@ -278,7 +280,9 @@ export function tree(scene, king, courtOrigin) {
         vec3 charred=vec3(.028,.0005,.002)+vec3(.29,.002,.005)*(.31*light+.32*ribs+.11*fine);
         charred+=vec3(1.,.022,.009)*(.36*rim+(.104+.69*current)*strands);
         charred+=vec3(.74,.067,.019)*pow(ribs,26.)*pow(g,5.)*current;
-        gl_FragColor=vec4(mix(rgb,charred,red),.75+.15*rim+.07*red-.1*hollow);
+        vec3 pearl=vec3(.34,.44,.57)*(.36+.64*light+.23*ribs-.23*hollow);
+        pearl+=vec3(.76,.94,1.)*(rim*.76+strands*(.32+.36*pulse)+.24*vein);
+        gl_FragColor=vec4(mix(mix(rgb,charred,red),pearl,ivory),.75+.15*rim+.07*red-.1*hollow);
         #include <colorspace_fragment>
       }`
   });

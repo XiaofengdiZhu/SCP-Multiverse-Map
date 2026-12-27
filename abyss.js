@@ -1,3 +1,4 @@
+import { koru } from './src/lower-roots.js'
 import { grid, meshLevels, levels } from './src/lod.js'
 import * as T from './vendor/three.module.js'
 import { tarMaterial, relics } from './src/abyss-shaders.js'
@@ -208,7 +209,9 @@ export function abyss(scene, _rand, king) {
     white,
     -6,
   )
-  layers('Dwellers', extrusions([[-3.87, 3.82, -4.23, -8.47, 3.68, 0.72]], rand, true), white, -6)
+  // The longest pale stream runs all the way to the amber figure.
+  const [x, y, z] = koru
+  layers('Dwellers', extrusions([[-3.65, 4.56, x, y, z, 0.73]], rand, true), white, -6)
 
   const { glass, inversion, dust } = relics(uniforms, rand)
   const shell = new T.Mesh(shells(rand), glass)

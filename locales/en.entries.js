@@ -443,6 +443,24 @@ export default {
       'An accident strands Robert Scranton in a space where reality barely holds together. A red light and a recorder become his companions.',
     slug: 'scp-3001',
   },
+  'map-750-2525': {
+    name: '2Q2-W1E-R18',
+    description:
+      'SCP-507 found himself in a pitch-black room. When he knocked on the walls, a figure in a D-Class uniform appeared in the corner. It had the head of a house cat. It struck him with a baseball bat, told him to stay and walked straight through a wall.',
+    slug: 'document-507-3b',
+  },
+  'map-1145-2690': {
+    name: '168-PRK-111',
+    description:
+      'In this government facility, vegetable robots and a lion in a toga mingled freely with the guards. Everyone was happy to talk to SCP-507, but nobody understood what he meant by the outside world. He walked 32 miles down one corridor without finding an exit.',
+    slug: 'document-507-3b',
+  },
+  'scp-6747-a1': {
+    name: 'SCP-6747-A1',
+    description:
+      'One of the artificial realities maintained by Project X/MACHINA. Its narrative space-time has zero topological complexity. In this void there is no room for matter, cause and effect, or even the beginning of a story.',
+    slug: 'scp-6747',
+  },
   'scp-3004': {
     name: 'SCP-3004 · Imago',
     description:

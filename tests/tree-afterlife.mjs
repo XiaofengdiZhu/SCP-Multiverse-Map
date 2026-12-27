@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Scene, Vector3 } from '../vendor/three.module.js'
 import { placeAtlas } from '../src/placements.js'
+import { lowerMarks } from '../src/lower-roots.js'
 import { arrange } from '../src/worlds/index.js'
 import { nodes } from '../data.js'
 import { tree } from '../tree.js'
@@ -41,6 +42,36 @@ test('Crown wraps the fork, keeps Dreams behind it and clears the bark', () => {
   assert.ok(find('scp-3799').z - find('scp-1483').z > 5)
   for (const id of ['scp-354', 'scp-2853', 'scp-2456', 'scp-6800']) assert.ok(gaps.get(id) < 0.55, id)
   for (const id of ['scp-3812', 'scp-4785', 'map-938-759']) assert.ok(gaps.get(id) > 1, id)
+})
+
+test('The pale arch, hanging station and eastern root keep their map contacts', () => {
+  const rows = structuredClone(nodes)
+  const { miniatures, courtOrigin } = placeAtlas(rows)
+  arrange(miniatures)
+  const find = (id) => rows.find((n) => n.id === id)
+  const scene = new Scene()
+  const { grow, hiddenByTree } = tree(scene, find('king'), courtOrigin)
+  grow(1, { pixels: () => 200 })
+  const cam = { position: new Vector3(0, 0, 37), near: 0.035 }
+  for (const id of Object.keys(lowerMarks)) assert.equal(hiddenByTree(cam, find(id)), false, id)
+  const { position, pale } = scene.getObjectByName('Tree of Knowledge').geometry.attributes
+  function distance(id, offset, white = false) {
+    const n = find(id)
+    const p = new Vector3().copy(n)
+    p.y += n.scale * offset
+    const v = new Vector3()
+    let min = Infinity
+    for (let i = 0; i < position.count; i++) {
+      if (white && !pale.getX(i)) continue
+      min = Math.min(min, v.fromBufferAttribute(position, i).distanceToSquared(p))
+    }
+    return Math.sqrt(min)
+  }
+  assert.ok(distance('map-317-2642', -0.38, true) < 0.12)
+  assert.ok(distance('map-537-2948', 0.61) < 0.09)
+  assert.ok(distance('map-1138-2579', 0) < 0.2)
+  for (const id of ['scp-3004', 'scp-3890', 'scp-4525', 'map-1145-2690'])
+    assert.ok(distance(id, -0.38) < 0.12, id)
 })
 
 test('Bark hides anchors behind the tree across camera moves and LOD changes', () => {

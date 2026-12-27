@@ -3,6 +3,7 @@ import test from 'node:test'
 import * as T from '../vendor/three.module.js'
 import { nodes } from '../data.js'
 import { abyss } from '../abyss.js'
+import { koru } from '../src/lower-roots.js'
 import { deep } from '../src/abyss-region.js'
 import { ideas, landmarks, noospheres } from '../noosphere.js'
 import { placeRegion } from '../src/regions.js'
@@ -66,6 +67,19 @@ test('Voru meshes change detail and keep the Unreality lens clear of the shell',
       data.find((n) => n.id === 'king'),
     ),
   )
+  // Follow the indexed mesh, since the tiers share a position buffer.
+  for (const pixels of [5, 35, 240]) {
+    animate(1, { pixels: () => pixels })
+    const stream = scene.getObjectByName('Dwellers').geometry
+    let top = new T.Vector3(0, -Infinity, 0)
+    const v = new T.Vector3()
+    for (const i of stream.index.array) {
+      if (stream.attributes.flow.getX(i) > 1) continue
+      v.fromBufferAttribute(stream.attributes.position, i)
+      if (v.y > top.y) top.copy(v)
+    }
+    assert.ok(top.distanceTo(new T.Vector3(...koru)) < 1e-5)
+  }
   const lens = scene.getObjectByName('Unreality')
   const shell = scene.getObjectByName('Remains of the First Hytoth')
   const { index, attributes } = shell.geometry

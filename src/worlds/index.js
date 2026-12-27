@@ -1,3 +1,4 @@
+import { lowerMarks } from '../lower-roots.js'
 import { crownDepth } from '../crown.js'
 import { workshop } from './atelier.js'
 import { spheres } from './spheres.js'
@@ -7,23 +8,17 @@ import { tableau } from './tableaux.js'
 // Coordinates tied to the actual branch surfaces or to larger illustrations.
 // Crown depths are resolved against the tree after spacing the projected marks.
 const placements = {
+  ...lowerMarks,
   'map-606-2354': [-1.74, -2.17, 1.1, 0.49],
-  'map-1138-2579': [1.99, -3.8, 1.37, 0.6],
   'scp-3008': [3.05, -2.04, 0.74, 1.94],
-  'scp-4525': [1.66, -2.95, 1.03, 0.52],
-  'scp-3890': [2.34, -2.86, 1, 0.57],
   'scp-4661': [2.99, 0.98, 1.25, 0.91],
   'scp-1762': [-2.59, 0.99, 1.47, 0.82],
   'scp-5005': [-4.82, -0.11, 1.7, 1.31],
-  'scp-3001': [-1.51, -5.17, 1.68, 0.61],
   'scp-6996': [2.12, -7.29, 3.82, 0.68],
-  'scp-3004': [5.15, -5.59, 1.14, 0.84],
-  'scp-4970-a': [-1.61, -2.97, 1.21, 0.52],
-  'scp-1461': [-1.77, -3.75, 1.13, 0.75],
+  'scp-4970-a': [-1.37, -2.97, 0.58, 0.48],
+  'scp-1461': [-1.52, -3.75, 0.49, 0.67],
   'map-414-2455': [-3.35, -3.04, 1.83, 0.47],
   'map-460-2490': [-3.02, -3.52, 1.56, 0.41],
-  'map-537-2948': [-3.22, -6.38, 1.48, 0.51],
-  'map-423-2931': [-4.12, -6.31, 1.96, 0.6],
   'scp-3412': [-0.77, 8.35, null, 0.412],
   'map-238-796': [-4.78, 8.82, null, 0.253],
   'map-292-817': [-4.33, 8.49, null, 0.253],
@@ -44,6 +39,11 @@ const placements = {
 const suspended = new Set([
   '606-2354',
   '537-2948',
+  '423-2931',
+  '1138-2579',
+  '750-2525',
+  '6747-a1',
+  '3004',
   '1217-1407',
   '3812',
   '5005',
@@ -72,6 +72,10 @@ const pigment = {
   2935: 0xd9e4ff,
   173: 0xd5b28d,
   3001: 0xfe2840,
+  '423-2931': 0xff871c,
+  '317-2642': 0xffefde,
+  '1138-2579': 0xe38745,
+  3004: 0xfad665,
 }
 
 export function arrange(rows) {
@@ -89,7 +93,11 @@ export function arrange(rows) {
       z,
       scale: s,
       region: y > 4 ? 'crown' : y > 0 ? 'boughs' : 'roots',
-      shot: { node: n.id, size: [1.51, 1.46], direction: [0.14, 0.22, 1] },
+      shot: {
+        node: n.id,
+        size: [1.51, 1.46],
+        direction: n.id === 'scp-4525' ? [0.95, -0.14, 1] : [0.14, 0.22, 1],
+      },
     })
     spots.push(n)
   }
