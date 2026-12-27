@@ -1,3 +1,4 @@
+import { grid, meshLevels, levels } from './src/lod.js'
 import * as T from './vendor/three.module.js'
 
 // A continuous sheet and rising filaments share one surface shader.
@@ -64,9 +65,11 @@ export function abyss(scene,rand,king) {
  const surface=new T.Mesh(sea,tar)
  surface.renderOrder=-8; surface.name='Voru'
  scene.add(surface)
+ const strips=[]
  const xyz=[],reach=[],indices=[]
  function strand(x,z,h,w,dx,dz){
   const start=reach.length,sections=38,sides=24
+  strips.push([start,sections,sides])
   for(let j=0;j<=sections;j++){
    const u=j/sections
    const radius=w*(.066+.99*(1-u)**6+.12*(1-u)**2+.022*Math.sin(10*u))
@@ -142,6 +145,17 @@ export function abyss(scene,rand,king) {
  const points=new T.BufferGeometry()
  points.setAttribute('position',new T.Float32BufferAttribute(dust,3))
  shell.add(new T.Points(points,new T.PointsMaterial({size:.036,color:0xfff5de})))
- return t=>{time.value=t;shell.position.y=-10.64+.051*Math.sin(t*.37)}
+ const planes=meshLevels(sea,(out,step)=>grid(out,0,160,160,step,{reverse:true}))
+ const strands=meshLevels(filaments,(out,step)=>{
+  for(const [start,rows,sides] of strips)grid(out,start,rows,sides,step,{wrap:true,reverse:true})
+ })
+ const detail=levels(26,51)
+ return (t,view)=>{
+  time.value=t
+  shell.position.y=-10.64+.051*Math.sin(t*.37)
+  const tier=detail(view.pixels(shell.position))
+  surface.geometry=planes[tier]
+  tendrils.geometry=strands[tier]
+ }
 }
 

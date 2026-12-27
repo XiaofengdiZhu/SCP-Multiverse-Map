@@ -32,3 +32,12 @@ python -B -X utf8 art/bridge.py art/scarlet_king.py
 ```
 
 开发桥接仅绑定 127.0.0.1 的 19876 端口，可在 Blender 中执行 Python。仅在制作期间使用，结束后关闭该实例。网页运行不依赖此服务。
+
+## 深红之王的中远景模型
+
+在项目根目录使用 Blender 5.2 执行以下命令。脚本在独立后台进程读取 Git LFS 中的 `art/khahrakh.blend`，覆盖 `assets/scarlet-king-mid.glb` 和 `assets/scarlet-king-far.glb`。源文件和近景 GLB 保持原样。中景保留动画，远景合并静态部件。修改源模型后需同步重建这两档。
+
+```powershell
+$env:TEMP=$env:TMP=(Resolve-Path temp).Path
+blender --background --factory-startup --python-exit-code 1 --python art/bake_lod.py
+```

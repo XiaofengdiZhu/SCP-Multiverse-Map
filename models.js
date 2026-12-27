@@ -1,3 +1,4 @@
+import { grid, meshLevels, levels } from './src/lod.js'
 import {nodes} from './data.js'
 import {scarletKing} from './src/scarlet-king.js'
 import {abyss} from './abyss.js'
@@ -98,7 +99,9 @@ export function models(scene) {
     }
   }
   body.setAttribute('color',new THREE.Float32BufferAttribute(colors,3))
-  group.add(new THREE.Mesh(body,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.32,emissive:0x013544})))
+  const coils=new THREE.Mesh(body,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.32,emissive:0x013544}))
+  group.add(coils)
+  const bodies=meshLevels(body,(indices,step)=>grid(indices,0,300,24,step,{reverse:true}))
   for(let i=1;i<144;i++){
     const t=i/144,p=curve.getPointAt(t),r=radius(t),tan=curve.getTangentAt(t)
     const out=V().crossVectors(tan,up).normalize(), dorsal=V().crossVectors(out,tan)
@@ -142,7 +145,10 @@ export function models(scene) {
   skull.setAttribute('position',new THREE.Float32BufferAttribute(skin,3))
   skull.setAttribute('color',new THREE.Float32BufferAttribute(scales,3))
   skull.setIndex(faces);skull.computeVertexNormals()
-  head.add(new THREE.Mesh(skull,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.33,emissive:0x00202a})))
+  const face=new THREE.Mesh(skull,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.33,emissive:0x00202a}))
+  head.add(face)
+  const heads=meshLevels(skull,(indices,step)=>grid(indices,0,rings,sides,step,{wrap:true}))
+  const snakeDetail=levels(28,60), headDetail=levels(32,66)
   for(const s of [-1,1]){
     detail('sphere',night,s*.344,.066,.334,.098,.127,.139)
     detail('sphere',gold,s*.374,.068,.348,.091,.104,.11,true)
@@ -230,13 +236,15 @@ export function models(scene) {
 
   flush()
   const tide=abyss(scene,rand,king)
-  return t=>{
-    tide(t)
+  return (t,view,selected)=>{
+    tide(t,view)
+    coils.geometry=bodies[snakeDetail(view.pixels(coils.position))]
+    face.geometry=heads[headDetail(view.pixels(head.position))]
     tongue.scale.z=.32+.67*Math.pow(.5+.5*Math.sin(t*2.15),2)
     tongue.rotation.x=.12*Math.sin(t*12)
     galaxy.rotation.y=.14*t
     head.position.y=5.6+.046*Math.sin(t*.86)
-    updateKing(t)
+    updateKing(t,view,selected)
     flame.material.opacity=.77+.09*Math.sin(2*t)
   }
 }

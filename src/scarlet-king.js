@@ -1,6 +1,9 @@
 import * as T from '../vendor/three.module.js'
+import { levels, streamLevels } from './lod.js'
 
-const asset = new URL('../assets/scarlet-king.glb', import.meta.url)
+const assets = ['-far', '-mid', ''].map(
+  (suffix) => new URL(`../assets/scarlet-king${suffix}.glb`, import.meta.url),
+)
 
 // Coal-black skin, narrow hot rim and fine branching mineral veins.
 function finish(material, clock) {
@@ -65,8 +68,12 @@ export function scarletKing(scene, proxy, glow) {
     void main(){
       vec2 p=v*vec2(.92,.63);
       p.y-=clock*.32;
+      #ifdef FAR
+      float t=.5+.66*noise(p*2.);
+      #else
       float g=noise(p*1.4)+.5*noise(p*2.9-vec2(clock*.17,0.));
       float t=noise(p*3.+g)+.46*noise(p*7.-g)+.24*noise(15.*p+g);
+      #endif
       float d=length((v+vec2(0.,.59))*vec2(1.,.87));
       float strength=1.-smoothstep(1.54,4.12,d+.75*(1.-t));
       float wisps=pow(max(0.,1.-abs(t-.87)),6.);
@@ -79,7 +86,7 @@ export function scarletKing(scene, proxy, glow) {
     }`,
     }),
   )
-  mist.position.set(0, 0, -.88)
+  mist.position.set(0, 0, -0.88)
   mist.renderOrder = -1
   root.add(mist)
   const embers = new T.BufferGeometry()
@@ -130,36 +137,66 @@ export function scarletKing(scene, proxy, glow) {
   ])
     flare(x, y, 0.44, 0.52, 0.39, 0xff1606)
   const aura = flare(0, 1.78, 0.08, 1.24, 0.77)
-  let mixer
-  let started = false,
-    ready = false,
+  const fullMist = mist.material
+  const distantMist = fullMist.clone()
+  distantMist.defines = { FAR: 1 }
+  const detail = levels(300, 480)
+  let active,
     previous = -1
-  async function load() {
+  const resolve = streamLevels(async (tier) => {
     const { GLTFLoader } = await import('../vendor/GLTFLoader.js')
-    const { scene: model, animations } = await new GLTFLoader().loadAsync(asset.href)
+    const { scene: model, animations } = await new GLTFLoader().loadAsync(assets[tier].href)
     const materials = new Set()
     model.traverse((obj) => {
       if (obj.isMesh) materials.add(obj.material)
     })
-    for (const material of materials) finish(material, clock)
-    root.add(model)
-    mixer = new T.AnimationMixer(model)
-    for (const clip of animations) mixer.clipAction(clip).play()
-    ready = true
-  }
-  return (t) => {
-    if (!started) {
-      started = true
-      load().catch((err) => console.warn('Scarlet King GLB unavailable, keeping proxy', err))
+    for (const material of materials) {
+      if (tier === 2) finish(material, clock)
+      else {
+        material.side = T.DoubleSide
+        material.onBeforeCompile = (shader) => {
+          shader.fragmentShader = shader.fragmentShader.replace(
+            '#include <opaque_fragment>',
+            `float edge = 1.-max(0.,dot(normal,normalize(vViewPosition)));
+             outgoingLight += vec3(.32,.012,.006)*edge*edge*edge;
+             #include <opaque_fragment>`,
+          )
+        }
+      }
     }
-    if (!ready || previous === t) return
-    proxy.visible = false
-    root.visible = true
+    const mixer = animations.length ? new T.AnimationMixer(model) : null
+    for (const clip of animations) mixer.clipAction(clip).play()
+    return { model, mixer, tier }
+  })
+  return (t, view, selected) => {
+    if (!view.visible(proxy.position, 5.2)) {
+      proxy.visible = root.visible = false
+      return
+    }
+    // Portrait detail cards leave few pixels for the subject, even at focus.
+    const span = 7
+    const focusPixels = selected === 'king' ? (span * 2000) / view.distance(proxy.position) : 0
+    const target = detail(Math.max(focusPixels, view.pixels(proxy.position, span)))
+    const next = resolve(target)
+    proxy.visible = !next
+    root.visible = !!next
+    if (!next) return
+    if (active !== next) {
+      if (active) root.remove(active.model)
+      active = next
+      root.add(active.model)
+      root.userData.lod = active.tier
+      mist.material = active.tier === 0 ? distantMist : fullMist
+      ash.visible = active.tier === 2
+      previous = -1
+    }
+    if (previous === t || (active.tier === 0 && previous !== -1)) return
     previous = t
-    mixer.setTime(t)
-    root.position.y = proxy.position.y + 0.038 * Math.sin(t * 0.84)
+    active.mixer?.setTime(t)
+    root.position.y = proxy.position.y + (active.tier ? 0.038 * Math.sin(t * 0.84) : 0)
     clock.value = t
     aura.material.opacity = 0.67 + 0.17 * Math.sin(t * 2.7)
+    if (!ash.visible) return
     seeds.forEach(([a, r, h], i) => {
       const f = (h + t * (0.057 + 0.004 * (i % 16))) % 1
       coords.setXYZ(

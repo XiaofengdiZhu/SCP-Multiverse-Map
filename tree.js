@@ -1,3 +1,4 @@
+import { grid, meshLevels, levels } from './src/lod.js'
 import * as THREE from './vendor/three.module.js';
 
 // A swept, fluted trunk. Each path specifies x, y, z and local radius.
@@ -6,6 +7,7 @@ export function tree(scene, king) {
   let seed = 22951;
   const rand = () => ((seed = Math.imul(seed, 1664525) + 1013904223 >>> 0) / 4294967296);
   const V = THREE.Vector3, tau = Math.PI*2;
+  const strips = []
   const verts = [], uvs = [], index = [], sparks = [], dust = [];
   const time = {value:0};
   function point(p, size, brightness) {
@@ -13,6 +15,7 @@ export function tree(scene, king) {
     dust.push(size, brightness);
   }
   function limb(path, steps, sides, level=0) {
+    strips.push([verts.length/3,steps,sides])
     const curve = new THREE.CatmullRomCurve3(path.map(([x,y,z])=>new V(x,y,z)));
     curve.arcLengthDivisions = steps*2;
     const length = curve.getLength();
@@ -246,5 +249,13 @@ export function tree(scene, king) {
   const stars=new THREE.Points(swarm,material);
   stars.renderOrder=-3;
   scene.add(stars);
-  return seconds=>{time.value=seconds};
+  const wood = meshLevels(geo,(indices,step)=>{
+    for(const [start,rows,sides] of strips) grid(indices,start,rows,sides,step)
+  })
+  const detail = levels(25,52)
+  mesh.name = 'Tree of Knowledge'
+  return (seconds,view)=>{
+    time.value=seconds
+    mesh.geometry=wood[detail(view.pixels(mesh.position))]
+  }
 }

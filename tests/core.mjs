@@ -1,3 +1,5 @@
+import { grid, levels, lodView, streamLevels } from '../src/lod.js'
+import { PerspectiveCamera, Vector3 } from '../vendor/three.module.js'
 import { nodes } from '../data.js'
 import { orderCatalog } from '../catalog.js'
 import test from 'node:test'
@@ -94,4 +96,53 @@ test('long tokens wrap, graphemes stay intact and layouts are cached', () => {
   const count = calls
   assert.equal(lines, layout.wrap(text, 3, 12))
   assert.equal(calls, count)
+})
+
+test('LOD hysteresis tolerates boundary jitter and camera jumps', () => {
+  const choose = levels(100, 200)
+  assert.deepEqual([50, 101, 110, 98, 87, 230, 199, 175, 30].map(choose), [0, 0, 1, 1, 0, 2, 2, 1, 0])
+})
+
+test('LOD respects projection, quality and off-axis viewports', () => {
+  const cam = new PerspectiveCamera(90, 1, 0.1, 100)
+  const view = lodView()
+  const target = new Vector3(0, 0, -10)
+  view.update(cam, 800, 1)
+  assert.ok(Math.abs(view.pixels(target, 2) - 80) < 1e-6)
+  assert.ok(!view.visible(new Vector3(0, 0, 1), 0.1))
+  cam.setViewOffset(800, 800, 600, 0, 800, 800)
+  view.update(cam, 800, 0)
+  assert.ok(view.pixels(target, 2) < 80)
+  assert.ok(!view.visible(target, 1))
+})
+
+test('LOD strips retain the terminal ring and close wrapped seams', () => {
+  const open = [],
+    closed = []
+  grid(open, 5, 7, 5, 3)
+  grid(closed, 5, 7, 5, 3, { wrap: true })
+  assert.equal(Math.max(...open), 52)
+  assert.equal(Math.max(...closed), 43)
+  assert.deepEqual(closed.slice(-6), [38, 35, 40, 38, 40, 43])
+})
+
+test('Late downloads follow the live view and fly-through skips mid', async () => {
+  const finish = {}
+  const resolve = streamLevels(
+    (tier) =>
+      new Promise((done) => {
+        finish[tier] = done
+      }),
+  )
+  assert.equal(resolve(0, 0), undefined)
+  finish[0]('far')
+  await Promise.resolve()
+  assert.equal(resolve(1, 10), 'far')
+  assert.equal(resolve(2, 100), 'far')
+  assert.equal(finish[1], undefined)
+  assert.equal(resolve(0, 200), 'far')
+  finish[2]('near')
+  await Promise.resolve()
+  assert.equal(resolve(0, 300), 'far')
+  assert.equal(resolve(2, 400), 'near')
 })

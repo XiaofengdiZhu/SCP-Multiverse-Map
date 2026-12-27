@@ -1,3 +1,4 @@
+import { lodView } from './src/lod.js'
 import { createCameraController } from './src/camera.js'
 import { createLayout } from './src/ui/layout.js'
 import { createControls } from './src/ui/controls.js'
@@ -94,6 +95,7 @@ const pins = prefs.bookmarks()
 const particles = []
 cosmos(scene)
 backdrop.background = scene.background
+const view = lodView()
 const grow = tree(scene, nodes.find((n) => n.id === 'king')),
   animate = models(scene),
   pulse = noospheres(scene)
@@ -308,8 +310,9 @@ function frame(t) {
   if (state.rendering) {
     if (state.motion) state.clock += dt
     pulse(state.clock)
-    grow(state.clock)
-    animate(state.clock)
+    view.update(cam, state.H, state.quality)
+    grow(state.clock, view)
+    animate(state.clock, view, state.selected?.id)
     renderer.render(scene, cam)
   } else {
     // Keep projecting interactive Canvas labels without traversing the world.
