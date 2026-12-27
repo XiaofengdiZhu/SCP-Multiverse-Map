@@ -1,4 +1,5 @@
 import * as T from '../vendor/three.module.js'
+import { scarlet } from './regions.js'
 import { levels, streamLevels } from './lod.js'
 
 const assets = ['-far', '-mid', ''].map(
@@ -46,7 +47,7 @@ export function scarletKing(scene, proxy, glow) {
   root.position.copy(proxy.position)
   root.visible = false
   scene.add(root)
-  root.scale.setScalar(0.83)
+  root.scale.setScalar(scarlet.scale)
   // Layered plumes follow the lower body and billow up behind the horns.
   const clock = { value: 0 }
   const mist = new T.Mesh(
@@ -151,6 +152,10 @@ export function scarletKing(scene, proxy, glow) {
       if (obj.isMesh) materials.add(obj.material)
     })
     for (const material of materials) {
+      if (material.name.startsWith('Court /')) {
+        material.side = T.DoubleSide
+        continue
+      }
       if (tier === 2) finish(material, clock)
       else {
         material.side = T.DoubleSide
@@ -169,13 +174,16 @@ export function scarletKing(scene, proxy, glow) {
     return { model, mixer, tier }
   })
   return (t, view, selected) => {
-    if (!view.visible(proxy.position, 5.2)) {
+    if (!view.visible(proxy.position, 5.5)) {
       proxy.visible = root.visible = false
       return
     }
     // Portrait detail cards leave few pixels for the subject, even at focus.
     const span = 7
-    const focusPixels = selected === 'king' ? (span * 2000) / view.distance(proxy.position) : 0
+    const focusPixels =
+      selected === 'king' || Object.hasOwn(scarlet.shots, selected)
+        ? (span * 2000) / view.distance(proxy.position)
+        : 0
     const target = detail(Math.max(focusPixels, view.pixels(proxy.position, span)))
     const next = resolve(target)
     proxy.visible = !next

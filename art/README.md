@@ -8,13 +8,13 @@
 
 ## 检查与资产
 
-- 打开 `khahrakh.blend`，初始为正交正视。空格播放 1–193 帧、24 fps 循环，观察头颅转动、浮冠起伏和下摆摆动。小键盘 0 切换检查相机，F12 使用独立灯光渲染。文件按 Git LFS 规则管理。
-- `../assets/scarlet-king.glb` 为普通 Git 文件。导出时选中网格和 Motion 空对象，使用 glTF 2.0、Y Up、材质、法线和场景动画，排除检查相机和灯光。
+- 打开 `scarlet_domain.blend` 检查完整区域。小键盘 1 正视，左侧从上到下为七柱、红城、杰瑟、七位新娘和 Sanna。原始王体单独保留在 `khahrakh.blend`。空格播放 1–193 帧、24 fps 循环，观察头颅转动、浮冠起伏和下摆摆动。小键盘 0 切换检查相机，F12 使用独立灯光渲染。文件按 Git LFS 规则管理。
+- `../assets/scarlet-king.glb` 为普通 Git 文件。导出时选中网格、分组锚点和 Motion 空对象，使用 glTF 2.0、Y Up、材质、法线和场景动画，排除检查相机和灯光。
 - `../src/scarlet-king.js` 播放 GLB 内的动画，叠加专属边光与熔纹 Shader、红雾、眼部光晕和升腾的灰烬。这些实时效果需在网页检查。
 
 ## 重新生成
 
-直接编辑源文件后可手动导出 GLB。下列开发流程会重建网格并覆盖这两个文件，先另存需要保留的手工修改。
+下面的桥接脚本只重新制作王体，会覆盖 `art/khahrakh.blend`。只改区域时直接跳到下一节。两步都应先另存需要保留的手工修改。
 
 在仓库根目录使用 Blender 5.2 和已启用的 MCP for Blender 2.11 插件。插件的定时器需要图形窗口。以独立场景启动，不要把启动脚本用于其他工作文件。PowerShell 示例中的 Blender 路径按本机调整。
 
@@ -33,14 +33,23 @@ python -B -X utf8 art/bridge.py art/scarlet_king.py
 
 开发桥接仅绑定 127.0.0.1 的 19876 端口，可在 Blender 中执行 Python。仅在制作期间使用，结束后关闭该实例。网页运行不依赖此服务。
 
-## 深红之王的中远景模型
+## 深红之王区域与三档模型
 
-在项目根目录使用 Blender 5.2 执行以下命令。脚本在独立后台进程读取 Git LFS 中的 `art/khahrakh.blend`，覆盖 `assets/scarlet-king-mid.glb` 和 `assets/scarlet-king-far.glb`。源文件和近景 GLB 保持原样。中景保留动画，远景合并静态部件。修改源模型后需同步重建这两档。
+在项目根目录使用 Blender 5.2 执行以下命令。脚本读取 `art/khahrakh.blend`，按 `art/scarlet_domain.py` 添加四组微缩景观，**覆盖组合场景 `art/scarlet_domain.blend` 与 `assets/scarlet-king{,-mid,-far}.glb` 三档文件**。原始王体文件保留。中近景保留王体和面具动画，近景为增补物件烘焙顶点遮蔽。远景合并王体静态部件，保留子对象锚点。
 
 ```powershell
 $env:TEMP=$env:TMP=(Resolve-Path temp).Path
 blender --background --factory-startup --python-exit-code 1 --python art/bake_lod.py
 ```
+
+### 树根区域参考
+
+放大原图 x=480–1100、y=2870–3470，再看 x=620–755、y=3035–3300 的文字和链条。沿左根排布四组微缩景观，相邻房屋与人物分别按可辨认的比例放大。网站中的深红侵蚀和树根始终可见。
+
+- 七柱标注为 [SCP-2317](https://scp-wiki-cn.wikidot.com/scp-2317)。结合 [盐滩剖面图](https://ibispaint.com/art/523514152/) 和 [vinevin 的巨兽](https://www.deviantart.com/vinevin/art/Scp-2317-k-860368028)，用分层剖面容纳门、盐滩、七柱、仅余一根完整的链条和无下颌的枝角巨兽。比例已压缩。
+- 楼群覆盖了部分数字，按编号轮廓、中央宫殿和深红关联推定为 [SCP-6462](https://scp-wiki.wikidot.com/scp-6462)。用空城、苍白太阳、层叠门框表现该异界，待有更清晰原稿再复核。
+- [杰瑟领主](https://scp-wiki-cn.wikidot.com/lord-jeser) 取宫廷中的无面形态与皇室礼服。原图三个悬浮椭圆演绎成围绕本体移动的三张假面。
+- [尘与血](https://scp-wiki-cn.wikidot.com/dust-and-blood) 中的 Sanna 和七位新娘共用树根，保留两个锚点。按原图让母亲屈膝伸手，借鉴 [Zal-Cryptid 的七人构图](https://www.deviantart.com/zal-cryptid/art/SCP-231-909014793) 中与六人分开的浅色衣饰，末位使用原图绿色标记。未嵌入参考画。
 
 ## 阿拉卡达 · Alagadda
 

@@ -3,6 +3,7 @@
 from pathlib import Path
 
 import bpy
+import sys
 
 root = Path(__file__).resolve().parents[1]
 if not bpy.app.background:
@@ -10,16 +11,25 @@ if not bpy.app.background:
         "Use blender --background --factory-startup --python art/bake_lod.py"
     )
 
-for tier, ratio in [("far", 0.055), ("mid", 0.23)]:
-    bpy.ops.wm.open_mainfile(filepath=str(root / "art/khahrakh.blend"), load_ui=False)
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(root / "art"))
+from scarlet_domain import build
+from atelier import shade
+
+for level, (tier, ratio) in enumerate([("far", 0.055), ("mid", 0.23), ("near", 1)]):
+    bpy.ops.wm.open_mainfile(
+        filepath=str(root / "art/khahrakh.blend"), load_ui=level == 2
+    )
     bpy.context.scene.frame_set(1)
     bpy.ops.object.select_all(action="DESELECT")
     for obj in bpy.context.scene.objects:
-        if obj.type == "EMPTY" and tier == "mid":
+        if obj.type == "EMPTY" and level:
             obj.select_set(True)
         if obj.type != "MESH":
             continue
         obj.select_set(True)
+        if level == 2:
+            continue
         mod = obj.modifiers.new("Reduce", "DECIMATE")
         # Thin blades, teeth and the tips of the crown define the silhouette.
         mod.ratio = max(
@@ -33,11 +43,25 @@ for tier, ratio in [("far", 0.055), ("mid", 0.23)]:
         bpy.ops.object.join()
         bpy.context.object.data.validate()
         bpy.context.object.data.update()
+    build(level)
+    if level == 2:
+        shade(bpy.context.scene, include=lambda obj: obj.get("court"), radius=0.19)
+        bpy.ops.object.select_all(action="DESELECT")
+        bpy.ops.wm.save_as_mainfile(
+            filepath=str(root / "art/scarlet_domain.blend"), compress=True
+        )
+    for obj in bpy.context.scene.objects:
+        obj.select_set(
+            obj.type == "MESH"
+            or (obj.type == "EMPTY" and (bool(level) or obj.get("court", False)))
+        )
+    suffix = ("-far", "-mid", "")[level]
     bpy.ops.export_scene.gltf(
         use_selection=True,
-        filepath=str(root / f"assets/scarlet-king-{tier}.glb"),
+        filepath=str(root / f"assets/scarlet-king{suffix}.glb"),
         export_apply=True,
-        export_animations=tier == "mid",
+        export_vertex_color="ACTIVE",
+        export_animations=bool(level),
         export_animation_mode="SCENE",
-        export_frame_step=8,
+        export_frame_step=4 if level == 2 else 8,
     )

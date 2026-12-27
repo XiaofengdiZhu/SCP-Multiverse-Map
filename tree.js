@@ -130,7 +130,8 @@ export function tree(scene, king, courtOrigin) {
     [side*.47,-10.42+.09*side,king.z-.51+.29*side,.012]
   ]
   for(let i=0;i<15;i++) {
-    const a = i*tau/15;
+    // Route the front-left root behind the Daevite palace.
+    const a = i*tau/15 + (i===5 ? .32 : 0);
     const x=Math.cos(a), z=Math.sin(a);
     const reach=5.15+rand()*3;
     const y=-8-rand()*1.25;

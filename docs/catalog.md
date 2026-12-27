@@ -35,6 +35,7 @@ SCP Wiki 及其中译作品依 [CC BY-SA 3.0](https://creativecommons.org/licens
 | SCP-1762 | [Where The Dragons Went](https://scp-wiki.wikidot.com/scp-1762) | [龙之归宿](https://scp-wiki-cn.wikidot.com/scp-1762) | OZ Ouroboros |
 | SCP-1764 | [DARD Information Restrictions Apply](https://scp-wiki.wikidot.com/scp-1764) | [DARD信息管制措施](https://scp-wiki-cn.wikidot.com/scp-1764) | DrClef |
 | SCP-2000 | [Deus Ex Machina](https://scp-wiki.wikidot.com/scp-2000) | [机械降神](https://scp-wiki-cn.wikidot.com/scp-2000) | HammerMaiden |
+| SCP-2317 | [A Door to Another World](https://scp-wiki.wikidot.com/scp-2317) | [异界之门](https://scp-wiki-cn.wikidot.com/scp-2317) | DrClef |
 | SCP-2456 | [Dreams of a Broken World](https://scp-wiki.wikidot.com/scp-2456) | [破碎世界的梦](https://scp-wiki-cn.wikidot.com/scp-2456) | megalan |
 | SCP-2480 | [An Unfinished Ritual](https://scp-wiki.wikidot.com/scp-2480) | [未完的仪式](https://scp-wiki-cn.wikidot.com/scp-2480) | Metaphysician |
 | SCP-2545 | [The Gummy Barrel](https://scp-wiki.wikidot.com/scp-2545) | [小熊软糖](https://scp-wiki-cn.wikidot.com/scp-2545) | Meerschaum |
@@ -83,6 +84,7 @@ SCP Wiki 及其中译作品依 [CC BY-SA 3.0](https://creativecommons.org/licens
 | SCP-6200 | [INSOMNIUM](https://scp-wiki.wikidot.com/scp-6200) | [INSOMNIUM](https://scp-wiki-cn.wikidot.com/scp-6200) | JakdragonX |
 | SCP-6269 | [The Multiversal Claw Machine](https://scp-wiki.wikidot.com/scp-6269) | [多元宇宙爪子机器](https://scp-wiki-cn.wikidot.com/scp-6269) | GremlinGroup, DodoDevil, JakdragonX, Fishish |
 | SCP-6416 | [Misplaced](https://scp-wiki.wikidot.com/scp-6416) | [错位](https://scp-wiki-cn.wikidot.com/scp-6416) | Placeholder McD |
+| SCP-6462 | [The Implicit Door](https://scp-wiki.wikidot.com/scp-6462) | 沿用英文 | MontagueETC |
 | SCP-6463 | [An Ending](https://scp-wiki.wikidot.com/scp-6463) | [一场结局](https://scp-wiki-cn.wikidot.com/scp-6463) | EstrellaYoshte |
 | SCP-6600 | [Spidercon](https://scp-wiki.wikidot.com/scp-6600) | [蛛联](https://scp-wiki-cn.wikidot.com/scp-6600) | FleabagWinner, margssentif, Quadraginta, chiifu, and The_Spider_Queen |
 | SCP-6747 | [CHAOS THEORY](https://scp-wiki.wikidot.com/scp-6747) | [混沌学说](https://scp-wiki-cn.wikidot.com/scp-6747) | Liryn, Placeholder McD, Ralliston, and syuzhet |

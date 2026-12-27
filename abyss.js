@@ -123,7 +123,9 @@ export function abyss(scene,rand,king) {
   for(let k=0;k<4;k++){
    const b=a+(k>1?step:0),r=radius+(k%2?1:-1)*(.39+rand()*.48)
    for(let m=0;m<2;m++){
-    vertices.push(r*Math.sin(b),y+rand()*.1-thickness*m,r*Math.cos(b))
+    // Leave an opening beneath Sanna's outcrop in the broken shell.
+    const gap=1-T.MathUtils.smoothstep(Math.hypot(r*Math.sin(b)+.9,r*Math.cos(b)-4.9),1.25,3.1)
+    vertices.push(r*Math.sin(b),y+rand()*.1-thickness*m-gap*.89,r*Math.cos(b))
     const l=brightness*(m?.32:1)
     const dist=Math.hypot(r*Math.sin(b)-king.x,r*Math.cos(b)-king.z)
     const shade=T.MathUtils.smoothstep(dist,1.2,5.58)

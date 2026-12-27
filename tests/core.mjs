@@ -56,6 +56,22 @@ test('localized entries use stable node IDs and do not mutate map data', () => {
   const { ordered, labelOrder } = orderCatalog([], nodes)
   for (const order of [ordered, labelOrder]) assert.deepEqual(new Set(order.map((n) => n.id)), ids)
 })
+test('scarlet domain links use verified branches and preserve the English-only city', () => {
+  const zh = createI18n('zh-CN')
+  const en = createI18n('en')
+  for (const [id, slug] of [
+    ['map-680-3261', 'lord-jeser'],
+    ['map-759-3362', 'dust-and-blood'],
+    ['map-778-3345', 'dust-and-blood'],
+    ['scp-2317', 'scp-2317'],
+  ]) {
+    assert.equal(zh.wiki({ id }).url, 'https://scp-wiki-cn.wikidot.com/' + slug)
+    assert.equal(en.wiki({ id }).url, 'https://scp-wiki.wikidot.com/' + slug)
+  }
+  const city = { id: 'scp-6462' }
+  assert.equal(zh.name(city), en.name(city))
+  assert.equal(zh.wiki(city).url, 'https://scp-wiki.wikidot.com/scp-6462')
+})
 test('legacy preferences migrate and invalid data is isolated', () => {
   const map = new Map([
     ['pins', '["king",7]'],

@@ -144,7 +144,8 @@ with sync_playwright() as pw:
     for name in ids:
         assert page.evaluate("id=>aimWithoutSelection(id)", name), name
     page.evaluate("frameShot('king')")
-    assert not page.evaluate("regionProbe()")
+    outside = page.evaluate("regionProbe()")
+    assert outside["id"] == "king" and outside["amount"] == 0
     page.route("**/alagadda*.glb", lambda r: r.abort())
     page.goto("http://127.0.0.1:8712/?render=0&fallback#alagadda")
     page.wait_for_function("window.regionProbe!==undefined")

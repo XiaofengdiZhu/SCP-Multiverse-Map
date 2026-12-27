@@ -1081,13 +1081,34 @@ export default {
   'map-336-3241': {
     name: 'Pattern Dwellers',
   },
+  'scp-2317': {
+    name: 'SCP-2317 · A Door to Another World',
+    description:
+      'A wooden cellar door opens onto a vast salt pan. Seven carved marble pillars stand in a circle. Far below them, a colossal, jawless creature lies bound to the pillars by chains. Only one chain remains intact.',
+    slug: 'scp-2317',
+  },
+  'scp-6462': {
+    name: 'SCP-6462 · The Implicit Door',
+    description:
+      'A pale sun hangs over an empty city built in the Daevite style. Most buildings are fragile shells. Inside the central palace, doors lead to seemingly random rooms. Crossing the seventh threshold brings the traveler back to the entrance hall.',
+    slug: 'scp-6462',
+  },
+  'map-680-3261': {
+    name: 'Lord Jeser',
+    aliases: 'Prince of Many Faces|Second Hand of the Scarlet King',
+    description:
+      'The Prince of Many Faces once ruled twenty-four worlds. When the Scarlet King invaded, Jeser surrendered and rose through the ranks of his court. He can take whatever shape will sway his audience. Before the King, he appears faceless and dressed in royal robes.',
+    slug: 'lord-jeser',
+  },
   'map-759-3362': {
+    slug: 'dust-and-blood',
     name: 'Seven Brides',
     description:
       'Seven daughters bound by the Scarlet King’s seals. Their descendants supply his armies, but the youngest bride secretly raises her children to fight him.',
   },
   'map-778-3345': {
     name: 'Sanna',
+    slug: 'dust-and-blood',
     description:
       'Mother of the seven brides in Dust and Blood. Before her death, the King binds her daughters with seals so that they will survive her.',
   },

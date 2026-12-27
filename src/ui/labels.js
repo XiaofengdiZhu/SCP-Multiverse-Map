@@ -34,7 +34,7 @@ export function createLabels({
       panels.some((r) => x + w > r.x - 6 && x < r.x + r.w + 6 && y + h > r.y - 6 && y < r.y + r.h + 6) ||
       (state.fly && !state.list && !state.settings && flight.overlaps(state.W, state.H, x, y, w, h))
     const limit = [0, state.wide ? 14 : 11, state.wide ? 34 : 17][state.density]
-    const cityFocus = !!state.selected?.shot && state.selected.id === state.selected.region
+    const regionFocus = !!state.selected?.region && state.selected.id === state.selected.region
     const local =
       state.region &&
       labelOrder.filter(
@@ -42,7 +42,7 @@ export function createLabels({
           n.region === state.region &&
           (state.detailHidden || state.selected?.id === state.region || n.id !== state.region),
       )
-    const grouped = cityFocus ? labelOrder.filter((n) => n.region === state.selected.region) : null
+    const grouped = regionFocus ? labelOrder.filter((n) => n.region === state.selected.region) : null
     for (const n of local ||
       (grouped ? [...core, ...grouped.filter((n) => n !== state.selected)] : core)) {
       const p = pos(n).project(cam),
@@ -67,7 +67,7 @@ export function createLabels({
       : labelOrder
     for (const n of local || priorities) {
       if (!state.density || taken.length >= limit + (close ? 6 : 0)) break
-      const member = cityFocus && n.region === state.selected.region
+      const member = regionFocus && n.region === state.selected.region
       const big = !!local || member || major.includes(n.id)
       if (
         state.selected &&
@@ -91,7 +91,9 @@ export function createLabels({
         continue
       const color =
         local || member
-          ? '#ffe7b0'
+          ? n.region === 'king'
+            ? '#ff9f92'
+            : '#ffe7b0'
           : {
               king: '#ff8986',
               alagadda: '#ffce81',

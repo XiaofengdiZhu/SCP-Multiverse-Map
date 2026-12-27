@@ -153,11 +153,11 @@ class Workshop:
         return rigs
 
 
-def shade(scene):
+def shade(scene, *, include=lambda obj: True, radius=0.74):
     """Bake short-range occlusion into vertex colour, no lightmaps needed."""
     from mathutils.bvhtree import BVHTree
 
-    meshes = [o.data for o in scene.objects if o.type == "MESH"]
+    meshes = [o.data for o in scene.objects if o.type == "MESH" and include(o)]
     pts, faces = [], []
     for data in meshes:
         offset = len(pts)
@@ -188,8 +188,8 @@ def shade(scene):
                 weight = v.normal.dot(direction)
                 if weight <= 0:
                     continue
-                dist = tree.ray_cast(p, direction, 0.74)[3]
+                dist = tree.ray_cast(p, direction, radius)[3]
                 if dist is not None:
-                    blocked += weight * (1 - dist / 0.74)
+                    blocked += weight * (1 - dist / radius)
             c = max(0.135, 1 - blocked * 0.129)
             attr.data[v.index].color = (c, c, c, 1)

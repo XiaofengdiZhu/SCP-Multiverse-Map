@@ -1,5 +1,5 @@
 import { createFocusProbe } from './src/focus.js'
-import { createRegion, placeRegion, court } from './src/regions.js'
+import { createRegion, placeRegion, court, scarlet } from './src/regions.js'
 import { lodView } from './src/lod.js'
 import { createCameraController } from './src/camera.js'
 import { createLayout } from './src/ui/layout.js'
@@ -69,11 +69,14 @@ sun.position.set(-6, 10, 7)
 scene.add(sun)
 
 for (const n of nodes) if (landmarks[n.id]) [n.x, n.y, n.z] = landmarks[n.id]
+placeRegion(scarlet, nodes)
 const courtOrigin = placeRegion(court, nodes)
 const major = ['tree', 'serpent', 'king', 'alagadda', 'corbenic', 'mainline', ...Object.keys(landmarks)]
 const pos = (n) => new V(n.x, n.y, n.z)
 const core = major.map((id) => nodes.find((n) => n.id === id))
 const minor = nodes.filter((n) => !major.includes(n.id))
+// Preserve the old SCP-239 index entry and bookmarks, without pointing at SCP-2317.
+const mapped = (n) => n.id !== 'scp-239'
 const { ordered, labelOrder } = orderCatalog(core, minor)
 const search = searchIndex(
   ordered,
@@ -85,7 +88,7 @@ const search = searchIndex(
   },
   invalidate,
 )
-const dust = new T.BufferGeometry().setFromPoints(minor.filter((n) => !n.region).map(pos))
+const dust = new T.BufferGeometry().setFromPoints(minor.filter((n) => mapped(n) && !n.region).map(pos))
 scene.add(
   new T.Points(
     dust,
@@ -156,7 +159,7 @@ function resize() {
   applyQuality()
   layout()
   initializeCamera()
-  if (state.selected?.shot && !state.fly && !state.detailHidden) aim(state.selected)
+  if (state.selected?.region && !state.fly && !state.detailHidden) aim(state.selected)
 }
 // Entries in one browser tab share a navigation boundary across reloads.
 function pushEntry(n) {
@@ -206,7 +209,7 @@ function focus(n, push = true, auto = false) {
   state.selected = n
   state.infoScroll = 0
   layout()
-  aim(n)
+  aim(n && mapped(n) ? n : null)
   save()
   if (navigator.userActivation?.hasBeenActive) sound(state.audio, n?.id)
 }
@@ -225,7 +228,7 @@ function route(e) {
     state.infoScroll = s.infoScroll || 0
     state.detailHidden = !!s.detailHidden
     state.list = !!s.list
-    if (n?.shot && !state.detailHidden && (state.W !== s.width || state.H !== s.height)) aim(n)
+    if (n?.region && !state.detailHidden && (state.W !== s.width || state.H !== s.height)) aim(n)
     else if (s.eye && s.target) {
       state.tween.q.fromArray(s.eye)
       state.tween.p.fromArray(s.target)
@@ -257,7 +260,7 @@ function toggleList() {
   search.close()
   flight.reset()
   layout()
-  if (state.wide && state.selected?.shot && !state.detailHidden) aim(state.selected)
+  if (state.wide && state.selected?.region && !state.detailHidden) aim(state.selected)
   save()
 }
 function step(d) {
@@ -447,7 +450,7 @@ const { draw } = createHud({
   ...ui,
   ...keyboard,
   detailBar,
-  ...createLabels({ ...ui, core, pos, labelOrder, major }),
+  ...createLabels({ ...ui, core, pos, labelOrder: labelOrder.filter(mapped), major }),
   ...createDirectory(ui),
   ...createDetails({ ...ui, pos, pin, detailBar, barOpacity }),
   ...createHeader(ui),

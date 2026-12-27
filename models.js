@@ -193,6 +193,20 @@ export function models(scene) {
   detail('gem',lemon,1.16,1.75,.54,.046,1.73,.04,true)
   aura(red,1.16,1.1,.2,2.3,.73)
 
+  // Coarse silhouettes for the first frame and offline fallback.
+  for(const n of nodes.filter(n=>n.region==='king' && n.shot)){
+    const x=n.x-king.x,y=n.y-king.y,z=n.z-king.z
+    const [w,h]=n.shot.size.map(v=>v*n.scale*.34)
+    detail('gem',ruby,x,y-h*.39,z,w,h*.57,w*.63)
+    const salt=n.id==='scp-2317', count=salt||n.shot.node==='SevenBrides'?7:n.id==='scp-6462'?5:1
+    for(let i=0;i<count;i++){
+      const u=count===1?0:i/(count-1)-.5
+      const a=salt?i*tau/7:0
+      const dx=x+w*(salt?.69*Math.sin(a):u*1.62),dz=z+w*.42*Math.cos(a)
+      detail('column',salt?lemon:gold,dx,y+h*.31,dz,w/(count*1.9),h*(.62-Math.abs(u)*.3))
+      detail('gem',hot,dx,y+h*.84,dz,w/(count*2.4),h*.13,w/(count*2.4),true)
+    }
+  }
   const updateKing=scarletKing(scene,kingProxy,map)
   region('Alagadda',-4,-2.1,1)
   aura(gold,0,.23,-.15,3,.8)

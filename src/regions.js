@@ -4,6 +4,43 @@ import { sceneFade } from './scene-fade.js'
 import { courtFlock, courtRim, courtSky } from './court-sky.js'
 
 // Local glTF coordinates, in Y-up space. Width and height include room for motion.
+export const scarlet = {
+  id: 'king',
+  scale: 0.83,
+  shots: {
+    'scp-2317': {
+      node: 'SaltPan',
+      anchor: [-3.1, 0.79, 1.12],
+      direction: [-0.21, 0.19, 1],
+      size: [2.15, 2.13],
+    },
+    'scp-6462': {
+      node: 'DaeviteCity',
+      anchor: [-3.04, -1.02, 1.23],
+      direction: [0.23, 0.39, 1],
+      size: [1.8, 1.55],
+    },
+    'map-680-3261': {
+      node: 'Jeser',
+      anchor: [-2.04, -1.97, 1.79],
+      direction: [-0.13, 0.11, 1],
+      size: [1.17, 1.73],
+    },
+    'map-759-3362': {
+      node: 'SevenBrides',
+      anchor: [-1.48, -3.19, 1.86],
+      direction: [0, 0.25, 1],
+      size: [1.74, 1.1],
+    },
+    'map-778-3345': {
+      node: 'Sanna',
+      anchor: [-0.19, -3.06, 1.89],
+      direction: [0.16, 0.14, 1],
+      size: [1.02, 1.42],
+    },
+  },
+}
+
 export const court = {
   id: 'alagadda',
   scale: 0.235,
@@ -45,6 +82,7 @@ export const court = {
 
 export function placeRegion(config, nodes) {
   const origin = nodes.find((n) => n.id === config.id)
+  origin.region = config.id
   const offset = new T.Vector3(origin.x, origin.y, origin.z)
   for (const [id, shot] of Object.entries(config.shots)) {
     const n = nodes.find((n) => n.id === id)

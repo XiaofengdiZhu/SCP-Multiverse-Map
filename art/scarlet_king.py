@@ -1180,22 +1180,7 @@ print(
     sum(len(o.data.polygons) for o in scene.objects if o.type == "MESH"),
 )
 bpy.ops.wm.save_as_mainfile(filepath=str(root / "art/khahrakh.blend"), compress=True)
-for obj in scene.objects:
-    obj.select_set(obj.type in {"EMPTY", "MESH"})
-bpy.ops.export_scene.gltf(
-    use_selection=True,
-    filepath=str(root / "assets/scarlet-king.glb"),
-    export_format="GLB",
-    export_yup=True,
-    export_materials="EXPORT",
-    export_normals=True,
-    export_cameras=False,
-    export_lights=False,
-    export_animations=True,
-    export_animation_mode="SCENE",
-    export_frame_step=4,
-)
-bpy.ops.object.select_all(action="DESELECT")
+# The three runtime models are composed by bake_lod.py.
 print(
     "triangles",
     sum(len(o.data.loop_triangles) for o in scene.objects if o.type == "MESH"),

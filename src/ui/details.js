@@ -44,10 +44,7 @@ export function createDetails({
       : compact() || n.region
         ? state.W - w - inset()
         : clamp(
-            px +
-              (n.id === 'king'
-                ? Math.max(180, (state.H * 2.96) / cam.position.distanceTo(pos(n)))
-                : Math.min(180, (state.W - dock()) * 0.19)),
+            px + Math.min(180, (state.W - dock()) * 0.19),
             dock() + 12,
             state.W - w - inset(),
           )

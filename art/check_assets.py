@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 TIERS = ("-far", "-mid", "")
 # Minimum contract per asset. Other GLBs are discovered automatically.
 REGIONS = {
-    "scarlet-king": (),
+    "scarlet-king": ("SaltPan", "DaeviteCity", "Jeser", "SevenBrides", "Sanna"),
     "alagadda": ("City", "HangedKing", "Lords", "Ambassador"),
 }
 
