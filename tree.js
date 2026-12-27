@@ -1,3 +1,4 @@
+import { createTreeOcclusion } from './src/tree-occlusion.js'
 import { stem, boughs, centerline, radiusAt } from './src/crown.js'
 import { grid, meshLevels, levels } from './src/lod.js'
 import { canopy } from './src/tree-canopy.js'
@@ -320,10 +321,11 @@ export function tree(scene, king, courtOrigin) {
   })
   const detail = levels(25,52)
   mesh.name = 'Tree of Knowledge'
-  return (seconds,view)=>{
+  function grow(seconds,view) {
     time.value=seconds
     const tier=detail(view.pixels(mesh.position))
     mesh.geometry=wood[tier]
     leafDetail(tier)
   }
+  return { grow, hiddenByTree: createTreeOcclusion(geo, strips) }
 }

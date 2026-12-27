@@ -90,7 +90,7 @@ backdrop.background = scene.background
 const view = lodView()
 const cityAnchor = nodes.find((n) => n.id === court.id)
 const focusProbe = createFocusProbe([{ config: court, origin: courtOrigin }])
-const grow = tree(
+const { grow, hiddenByTree } = tree(
     scene,
     nodes.find((n) => n.id === 'king'),
     courtOrigin,
@@ -444,7 +444,7 @@ const { draw } = createHud({
   ...ui,
   ...keyboard,
   detailBar,
-  ...createLabels({ ...ui, core, pos, labelOrder: labelOrder.filter(mapped), major }),
+  ...createLabels({ ...ui, hiddenByTree, core, pos, labelOrder: labelOrder.filter(mapped), major }),
   ...createDirectory(ui),
   ...createDetails({ ...ui, pos, pin, detailBar, barOpacity }),
   ...createHeader(ui),

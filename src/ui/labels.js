@@ -1,5 +1,6 @@
 export function createLabels({
   state,
+  hiddenByTree,
   sideCard,
   compact,
   flight,
@@ -24,6 +25,7 @@ export function createLabels({
   white,
 }) {
   function labels() {
+    const occluded = (n) => state.rendering && !state.region && hiddenByTree(cam, n)
     const taken = [],
       anchors = [],
       captions = []
@@ -66,7 +68,8 @@ export function createLabels({
           x > state.W ||
           y < 64 ||
           y > state.H - 72 ||
-          blocked(x - r, y - r, r * 2, r * 2)
+          blocked(x - r, y - r, r * 2, r * 2) ||
+          occluded(n)
         )
           continue
         picks.push({ n, x, y, r, depth })
@@ -86,7 +89,8 @@ export function createLabels({
         x > state.W ||
         y < 64 ||
         y > state.H - 72 ||
-        blocked(x - 18, y - 18, 36, 36)
+        blocked(x - 18, y - 18, 36, 36) ||
+        occluded(n)
       )
         continue
       anchors.push([x, y])
@@ -118,7 +122,8 @@ export function createLabels({
         x > state.W ||
         y < 67 ||
         y > state.H - 48 ||
-        blocked(x - 5, y - 5, 10, 10)
+        blocked(x - 5, y - 5, 10, 10) ||
+        occluded(n)
       )
         continue
       const color =

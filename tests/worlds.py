@@ -9,6 +9,22 @@ folder = Path("temp/batch")
 folder.mkdir(parents=True, exist_ok=True)
 os.environ["TMP"] = os.environ["TEMP"] = str(folder.resolve())
 probe = """
+window.branchLabels=()=>{
+ const {density,rendering}=state
+ function shot(z,level){
+   state.rendering=true
+   state.density=level
+   cam.position.set(0,9,z)
+   cam.lookAt(0,9,0)
+   cam.updateMatrixWorld()
+   draw()
+   return state.zones.filter(zone=>zone.key==='object:mainline').map(zone=>zone.w)
+ }
+ const results=[shot(16,2),shot(-16,2),shot(-16,0),shot(16,0)]
+ state.rendering=rendering
+ state.density=density
+ return results
+}
 window.guardAndPick=()=>{
       const id='map-414-2455'
       show(id,false)
@@ -71,6 +87,9 @@ with sync_playwright() as pw:
     )
     page.goto("http://127.0.0.1:8712/?render=0")
     assert not errors, errors
+    visible, behind, hidden_pick, visible_pick = page.evaluate("branchLabels()")
+    assert visible_pick and len(visible) > len(visible_pick)
+    assert not behind and not hidden_pick
     items = page.evaluate("inventory()")
     print(
         "Objects",

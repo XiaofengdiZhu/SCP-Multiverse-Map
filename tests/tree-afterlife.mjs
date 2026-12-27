@@ -21,7 +21,7 @@ test('Crown wraps the fork, keeps Dreams behind it and clears the bark', () => {
   arrange(miniatures)
   const find = (id) => rows.find((n) => n.id === id)
   const scene = new Scene()
-  tree(scene, find('king'), courtOrigin)(1, { pixels: () => 200 })
+  tree(scene, find('king'), courtOrigin).grow(1, { pixels: () => 200 })
   const vertices = scene.getObjectByName('Tree of Knowledge').geometry.attributes.position.array
   const gaps = new Map()
   for (const n of miniatures.filter((n) => n.region === 'crown')) {
@@ -43,9 +43,29 @@ test('Crown wraps the fork, keeps Dreams behind it and clears the bark', () => {
   for (const id of ['scp-3812', 'scp-4785', 'map-938-759']) assert.ok(gaps.get(id) > 1, id)
 })
 
+test('Bark hides anchors behind the tree across camera moves and LOD changes', () => {
+  const rows = structuredClone(nodes)
+  const { miniatures, courtOrigin } = placeAtlas(rows)
+  arrange(miniatures)
+  const find = (id) => rows.find((n) => n.id === id)
+  const { grow, hiddenByTree } = tree(new Scene(), find('king'), courtOrigin)
+  const camera = { position: new Vector3(), near: 0.035 }
+  for (const pixels of [12, 35, 65]) {
+    grow(1, { pixels: () => pixels })
+    camera.position.set(0, 9, 16)
+    assert.equal(hiddenByTree(camera, find('scp-354')), false)
+    camera.position.set(0, 9, -16)
+    assert.equal(hiddenByTree(camera, find('scp-354')), true)
+    assert.equal(hiddenByTree(camera, find('tree')), false)
+    camera.position.set(16, 9, 0)
+    assert.equal(hiddenByTree(camera, find('serpent')), true)
+    assert.equal(hiddenByTree(camera, find('mainline')), false)
+  }
+})
+
 test('Tree LOD preserves the trunk seam, twig distribution and deterministic motion clock', () => {
   const scene = new Scene()
-  const draw = tree(
+  const { grow: draw } = tree(
     scene,
     nodes.find((n) => n.id === 'king'),
     nodes.find((n) => n.id === 'alagadda'),
