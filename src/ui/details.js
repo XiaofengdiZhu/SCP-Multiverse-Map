@@ -41,7 +41,7 @@ export function createDetails({
     const w = sideCard() ? clamp((state.W - dock()) * 0.47, 274, 352) : Math.min(430, state.W - 24)
     const x = !sideCard()
       ? (state.W - w) / 2
-      : compact()
+      : compact() || n.region
         ? state.W - w - inset()
         : clamp(
             px +
@@ -71,6 +71,7 @@ export function createDetails({
     state.infoScroll = clamp(state.infoScroll, 0, max)
     state.infoRect = { x, y, w, h, body: viewport, max }
     if (
+      !n.region &&
       n.id !== 'king' &&
       sideCard() &&
       Math.abs(p.z) < 1 &&

@@ -1,5 +1,6 @@
 export function createLabels({
   state,
+  sideCard,
   compact,
   flight,
   core,
@@ -33,7 +34,17 @@ export function createLabels({
       panels.some((r) => x + w > r.x - 6 && x < r.x + r.w + 6 && y + h > r.y - 6 && y < r.y + r.h + 6) ||
       (state.fly && !state.list && !state.settings && flight.overlaps(state.W, state.H, x, y, w, h))
     const limit = [0, state.wide ? 14 : 11, state.wide ? 34 : 17][state.density]
-    for (const n of core) {
+    const cityFocus = !!state.selected?.shot && state.selected.id === state.selected.region
+    const local =
+      state.region &&
+      labelOrder.filter(
+        (n) =>
+          n.region === state.region &&
+          (state.detailHidden || state.selected?.id === state.region || n.id !== state.region),
+      )
+    const grouped = cityFocus ? labelOrder.filter((n) => n.region === state.selected.region) : null
+    for (const n of local ||
+      (grouped ? [...core, ...grouped.filter((n) => n !== state.selected)] : core)) {
       const p = pos(n).project(cam),
         x = ((1 + p.x) * state.W) / 2,
         y = ((1 - p.y) * state.H) / 2
@@ -51,14 +62,18 @@ export function createLabels({
         zone(x - 18, y - 18, 36, 36, 'object:' + n.id, () => focus(n))
     }
     const close = cam.position.distanceTo(controls.target) < 22
-    for (const n of labelOrder) {
+    const priorities = grouped
+      ? [...grouped, ...labelOrder.filter((n) => n.region !== state.selected.region)]
+      : labelOrder
+    for (const n of local || priorities) {
       if (!state.density || taken.length >= limit + (close ? 6 : 0)) break
-      const big = major.includes(n.id)
+      const member = cityFocus && n.region === state.selected.region
+      const big = !!local || member || major.includes(n.id)
       if (
         state.selected &&
         !state.detailHidden &&
         (n === state.selected ||
-          pos(n).distanceTo(pos(state.selected)) < 3 ||
+          (!local && !member && pos(n).distanceTo(pos(state.selected)) < 3) ||
           (!big && state.density === 1))
       )
         continue
@@ -75,14 +90,16 @@ export function createLabels({
       )
         continue
       const color =
-        {
-          king: '#ff8986',
-          alagadda: '#ffce81',
-          mainline: '#ffe2a1',
-          corbenic: '#91f2c5',
-          voru: '#cebaff',
-          'scp-3125': '#a5f7b8',
-        }[n.id] || ice
+        local || member
+          ? '#ffe7b0'
+          : {
+              king: '#ff8986',
+              alagadda: '#ffce81',
+              mainline: '#ffe2a1',
+              corbenic: '#91f2c5',
+              voru: '#cebaff',
+              'scp-3125': '#a5f7b8',
+            }[n.id] || ice
       const size = state.mobile ? 11 : big ? 14 : 12,
         s = n.id.startsWith('scp-')
           ? n.id.toUpperCase()
@@ -90,7 +107,13 @@ export function createLabels({
       g.font = '600 ' + size + 'px "Segoe UI", "Microsoft YaHei",sans-serif'
       const w = Math.ceil(measure(s, size, 600)) + 20,
         h = big ? 28 : 24
-      const preferred = x < (state.W + dock()) / 2 + 2 ? -1 : 1
+      const preferred =
+        x <
+        (state.W + dock() - ((local || member) && sideCard() && state.infoRect ? state.infoRect.w : 0)) /
+          2 +
+          2
+          ? -1
+          : 1
       const dx = big ? (state.mobile ? 26 : Math.min((state.W - dock()) * 0.103, 138)) : 20
       let candidate
       for (const side of [preferred, -preferred]) {

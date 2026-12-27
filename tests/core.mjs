@@ -1,3 +1,4 @@
+import { createFocusProbe } from '../src/focus.js'
 import { grid, levels, lodView, streamLevels } from '../src/lod.js'
 import { PerspectiveCamera, Vector3 } from '../vendor/three.module.js'
 import { nodes } from '../data.js'
@@ -145,4 +146,27 @@ test('Late downloads follow the live view and fly-through skips mid', async () =
   await Promise.resolve()
   assert.equal(resolve(0, 300), 'far')
   assert.equal(resolve(2, 400), 'near')
+})
+
+test('screen center uses the nearest surface, respects view offset and samples every 500 ms', () => {
+  const region = (id, x, z, depth) => ({
+    config: { id, scale: 0.5, bounds: { min: [-1, -1, -depth], max: [1, 1, depth] } },
+    origin: new Vector3(x, 0, z),
+  })
+  const probe = createFocusProbe([
+    region('other', 0, -4, 0.5),
+    region('city', 0, -6, 5),
+    region('side', 2, -4, 1),
+  ])
+  const cam = new PerspectiveCamera(90, 1, 0.01, 100)
+  assert.equal(probe.sample(cam, null, 0), 'city')
+  cam.setViewOffset(100, 100, 25, 0, 100, 100)
+  assert.equal(probe.sample(cam, null, 499), 'city')
+  assert.equal(probe.sample(cam, null, 500), 'side')
+  assert.equal(probe.sample(cam, 'city', 1000), null)
+  cam.clearViewOffset()
+  assert.equal(probe.sample(cam, 'city', 1500), 'city')
+  assert.equal(probe.sample(cam, 'other', 2000), 'other')
+  cam.lookAt(0, 0, 1)
+  assert.equal(probe.sample(cam, null, 2500), null)
 })

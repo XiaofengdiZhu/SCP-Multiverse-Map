@@ -1,3 +1,5 @@
+import { createFocusProbe } from './src/focus.js'
+import { createRegion, placeRegion, court } from './src/regions.js'
 import { lodView } from './src/lod.js'
 import { createCameraController } from './src/camera.js'
 import { createLayout } from './src/ui/layout.js'
@@ -67,6 +69,7 @@ sun.position.set(-6, 10, 7)
 scene.add(sun)
 
 for (const n of nodes) if (landmarks[n.id]) [n.x, n.y, n.z] = landmarks[n.id]
+const courtOrigin = placeRegion(court, nodes)
 const major = ['tree', 'serpent', 'king', 'alagadda', 'corbenic', 'mainline', ...Object.keys(landmarks)]
 const pos = (n) => new V(n.x, n.y, n.z)
 const core = major.map((id) => nodes.find((n) => n.id === id))
@@ -82,7 +85,7 @@ const search = searchIndex(
   },
   invalidate,
 )
-const dust = new T.BufferGeometry().setFromPoints(minor.map(pos))
+const dust = new T.BufferGeometry().setFromPoints(minor.filter((n) => !n.region).map(pos))
 scene.add(
   new T.Points(
     dust,
@@ -96,14 +99,21 @@ const particles = []
 cosmos(scene)
 backdrop.background = scene.background
 const view = lodView()
-const grow = tree(scene, nodes.find((n) => n.id === 'king')),
+const focusProbe = createFocusProbe([{ config: court, origin: courtOrigin }])
+const grow = tree(
+    scene,
+    nodes.find((n) => n.id === 'king'),
+    courtOrigin,
+  ),
   animate = models(scene),
   pulse = noospheres(scene)
+const updateRegion = createRegion(court, courtOrigin, scene, scene.getObjectByName('Alagadda'))
 scene.traverse((o) => {
   if (o.isPoints && o.geometry !== dust) particles.push(o.geometry)
 })
 function toggleRender() {
   state.rendering = !state.rendering
+  state.region = null
   backdropDirty = true
   save()
 }
@@ -146,6 +156,7 @@ function resize() {
   applyQuality()
   layout()
   initializeCamera()
+  if (state.selected?.shot && !state.fly && !state.detailHidden) aim(state.selected)
 }
 // Entries in one browser tab share a navigation boundary across reloads.
 function pushEntry(n) {
@@ -160,6 +171,8 @@ function snapshot() {
     infoScroll: state.infoScroll,
     detailHidden: state.detailHidden,
     query: search.value,
+    width: state.W,
+    height: state.H,
     eye: (state.tween?.q || cam.position).toArray(),
     target: (state.tween?.p || controls.target).toArray(),
   }
@@ -212,7 +225,8 @@ function route(e) {
     state.infoScroll = s.infoScroll || 0
     state.detailHidden = !!s.detailHidden
     state.list = !!s.list
-    if (s.eye && s.target) {
+    if (n?.shot && !state.detailHidden && (state.W !== s.width || state.H !== s.height)) aim(n)
+    else if (s.eye && s.target) {
       state.tween.q.fromArray(s.eye)
       state.tween.p.fromArray(s.target)
       if (!state.last) {
@@ -243,6 +257,7 @@ function toggleList() {
   search.close()
   flight.reset()
   layout()
+  if (state.wide && state.selected?.shot && !state.detailHidden) aim(state.selected)
   save()
 }
 function step(d) {
@@ -308,12 +323,21 @@ function frame(t) {
   }
   updateCamera(t, dt)
   if (state.rendering) {
+    const hit = focusProbe.sample(cam, state.region, t)
     if (state.motion) state.clock += dt
-    pulse(state.clock)
     view.update(cam, state.H, state.quality)
-    grow(state.clock, view)
-    animate(state.clock, view, state.selected?.id)
-    renderer.render(scene, cam)
+    const regionFrame = updateRegion(state.clock, view, hit, state.motion ? dt : Infinity)
+    const region = regionFrame.amount >= 0.5 ? court.id : null
+    if (state.region !== region) {
+      state.region = region
+      invalidate()
+    }
+    if (regionFrame.amount < 1) {
+      pulse(state.clock)
+      grow(state.clock, view)
+      animate(state.clock, view, state.selected?.id)
+    }
+    regionFrame.render(renderer, cam)
   } else {
     // Keep projecting interactive Canvas labels without traversing the world.
     cam.updateMatrixWorld()

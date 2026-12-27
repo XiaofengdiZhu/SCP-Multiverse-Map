@@ -3,7 +3,7 @@ import * as THREE from './vendor/three.module.js';
 
 // A swept, fluted trunk. Each path specifies x, y, z and local radius.
 // Branches share a single indexed mesh. The grain follows each path's frame.
-export function tree(scene, king) {
+export function tree(scene, king, courtOrigin) {
   let seed = 22951;
   const rand = () => ((seed = Math.imul(seed, 1664525) + 1013904223 >>> 0) / 4294967296);
   const V = THREE.Vector3, tau = Math.PI*2;
@@ -69,7 +69,17 @@ export function tree(scene, king) {
   crown([0,4.2,-.2,.56],[.83,6.3,-2.1,.51],[3.25,7.5,-3.24,.32],[4.22,9.9,-4.04,.002]);
   crown([0,1,0,.69],[1.19,2,-.1,.53],[2.36,2.53,0,.38],[3.31,2.73,.18,.26],[4.26,3.16,.34,.003]);
   limb([[0,-3.95,0,.68],[1.15,-2.26,.08,.63],[2.38,-1.46,.14,.35],[4.6,-1.17,.05,.18],[6.24,-.85,.18,.007]],48,30);
-  limb([[0,-5.61,0,.74],[-1.65,-5.51,.16,.52],[-3.62,-4.56,.34,.27],[-4.87,-3.16,.38,.01]],48,30);
+  // The terminal bough wraps the basalt underside up to the stairs at Alagadda.
+  const {x:cx,y:cy,z:cz}=courtOrigin
+  const tip=(x,y,z,r)=>[cx+x,cy+y,cz+z,r]
+  limb([[0,-5.61,0,.74],[-1.53,-5.19,.16,.56],[-2.68,-4.02,.52,.35],
+    tip(.69,-.93,.29,.28),tip(.34,-.48,.22,.29),tip(.02,-.25,.09,.24),tip(-.32,-.12,-.14,.09)],56,30)
+  for(const sign of [-1,1]) {
+    limb([tip(.64,-.93,.27,.21),tip(.46,-.58,.43*sign+.18,.18),
+      tip(.1,-.33,.81*sign,.129),tip(-.41,-.21,.77*sign,.09),tip(-.78,-.09,.45*sign,.017)],30,14,1)
+  }
+  limb([tip(.56,-.67,.37,.146),tip(.33,-.41,.86,.126),tip(.05,-.22,1.21,.105),
+    tip(.012,-.079,1.38,.099),tip(0,.004,1.39,.031)],28,14,1)
   limb([[0,1.31,.42,.42],[-1.02,1.57,.94,.23],[-2.29,1.15,1.11,.11],[-2.54,.48,1.21,.01]],32,18);
 
   // Free-growing lateral shoots and a field of luminous spores near the tips.

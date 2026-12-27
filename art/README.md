@@ -41,3 +41,10 @@ python -B -X utf8 art/bridge.py art/scarlet_king.py
 $env:TEMP=$env:TMP=(Resolve-Path temp).Path
 blender --background --factory-startup --python-exit-code 1 --python art/bake_lod.py
 ```
+
+## 阿拉卡达 · Alagadda
+
+- 原图 `refs/Possible Map of The SCP Multiverse.jpg` 在树干左侧画有圆顶城市、上方的缢王、塔台的领主与桥边的大使。以宫廷微缩景观表现相对位置，角色按可读性放大。放大核对原图后采用逆重力倒悬的姿态，颈链从穹顶向上绷紧，头朝下，双脚与衣带朝上。四位领主均保留完整身体，展示放逐前的组合。城市的承托树枝在网页中生成。
+- 对照 [SCP-2264 英文原文](https://scp-wiki.wikidot.com/scp-2264) 与 [中文分部译文](https://scp-wiki-cn.wikidot.com/scp-2264) 的调查报告，采用黄天、黑星、黑海、反转楼梯、狂欢节假面、王的束缚与无面大使。参考 [SunnyClockwork 的大使和缢王](https://scp-wiki.wikidot.com/sunny-art-tales) 的额饰、冠冕、鸦群、吊索，尤其是 [The Hanged King](https://www.deviantart.com/sunnyclockwork/art/The-Hanged-King-536524581) 中的缠带、利齿、颈枷、斜悬王冠与抬手姿态，以及 [Saltywater 的面具领主](https://scp-wiki.wikidot.com/saltywater-art) 的四色区分。模型和程序化环境自行制作，网页未嵌入原画。发布前按 [资料与许可](../docs/lore.md) 复核署名、授权。
+- 使用上文的专用 Blender 会话执行 `python -B -X utf8 art/bridge.py art/alagadda.py`。会重建三档 GLB 并写入 `art/alagadda.blend`，先备份手工修改。通用造型、材质和近景顶点遮蔽烘焙工具在 `art/atelier.py`。导出坐标为右、上、面向观察者，分组原点与 `src/regions.js` 保持同步。
+- Blender 保留近景资产。乌鸦在城市上空盘旋，缢王手中没有停鸦。天空、海面、远方建筑剪影和鸦群由网页 `src/court-sky.js` 绘制。检查入口和操作见 [区域验收](../docs/assets.md)。

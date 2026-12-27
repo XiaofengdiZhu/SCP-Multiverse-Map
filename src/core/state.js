@@ -14,6 +14,7 @@ export function createState(prefs) {
     mobile: undefined,
     wide: undefined,
     selected: undefined,
+    region: null,
     tween: undefined,
     fly: false,
     tour: 0,

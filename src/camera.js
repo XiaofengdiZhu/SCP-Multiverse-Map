@@ -1,3 +1,4 @@
+import { regionShot } from './regions.js'
 import * as T from '../vendor/three.module.js'
 export function createCameraController({ state, cam, controls, flight, pos, major, dimensions }) {
   const { dock, sideCard } = dimensions
@@ -34,7 +35,9 @@ export function createCameraController({ state, cam, controls, flight, pos, majo
             ? Math.max(9, 4.6 / cam.aspect)
             : 8
           : 3
-    if (n?.id === 'king') {
+    let eye
+    if (n?.shot) eye = regionShot(n, p, cam, state, state.W - dock(), !sideCard())
+    else if (n?.id === 'king') {
       const portrait = !sideCard()
       const width = state.W - dock()
       const freeWidth = portrait ? width - 36 : width - clamp(width * 0.47, 274, 352) - 58
@@ -49,10 +52,12 @@ export function createCameraController({ state, cam, controls, flight, pos, majo
       a: cam.position.clone(),
       b: controls.target.clone(),
       p,
-      q: n ? p.clone().add(new V(0, low ? 3.6 : 0, dist)) : home(),
+      q: eye ?? (n ? p.clone().add(new V(0, low ? 3.6 : 0, dist)) : home()),
     }
   }
   function updateCamera(t, dt) {
+    controls.minDistance =
+      state.selected?.shot && state.selected.id !== state.selected.region ? 0.12 : 0.6
     if (state.tween) {
       let u = state.motion ? clamp((t - state.tween.start) / 900, 0, 1) : 1
       u = u * u * (3 - 2 * u)
