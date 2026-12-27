@@ -15,7 +15,7 @@
 - data.js 根据用户提供的 Possible Map of The SCP Multiverse.jpg 标注坐标。名称、简介、搜索别名和资料页路径分别存放在 [英文条目](locales/en.entries.js) 和 [中文条目](locales/zh-CN.entries.js)。图示是非官方解读。重点说明为本项目撰写的导览，相关资料链接随条目提供。中文名称参考 https://scp-wiki-cn.wikidot.com/tag-guide 。
 - 手写标记尚有辨认误差，未逐一核实编号和翻译页。发布前需校对、补齐原图及各篇作者署名、来源和许可信息。当前不发布。
 
-需求与实施记录见 docs/。
+需求与实施记录见 docs/。批量建模、考据和子代理分工见[区域制作与并行协作](docs/workflow.md)。
 
 ## 第二轮预览
 索引可按编号、中英文名、部分别名和正文搜索。点击输入区后可直接输入，试试 3125、深红、Other Noospheres。Canvas 输入使用 EditContext，不支持此接口的浏览器可用键盘、粘贴或触屏英文数字键盘。中文输入法支持视浏览器而定。
