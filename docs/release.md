@@ -13,7 +13,7 @@ $env:NODE_PATH = 'D:/Projects/md/node_modules'
 node tools/release.mjs
 ```
 
-同一台 [8712 预览服务](../README.md) 可打开[候选包](http://127.0.0.1:8712/dist/)、[缢王](http://127.0.0.1:8712/dist/#map-301-2195)与[深红之王](http://127.0.0.1:8712/dist/#king)。`dist/` 独立运行，含 .nojekyll、HTML、单个 ES 模块、assets 和两份第三方许可证。仅使用相对路径。默认隐藏调试按钮，`?render=0` 仍保留 WebGL 和按需绘制。构建产物不进 Git。重新构建会改写同名文件，若移除过模型，需检查 dist/assets 是否有旧文件。
+同一台 [8712 预览服务](development.md#本地运行) 可打开[候选包](http://127.0.0.1:8712/dist/)、[缢王](http://127.0.0.1:8712/dist/#map-301-2195)与[深红之王](http://127.0.0.1:8712/dist/#king)。`dist/` 独立运行，含 .nojekyll、HTML、单个 ES 模块、assets 和两份第三方许可证。仅使用相对路径。默认隐藏调试按钮，`?render=0` 仍保留 WebGL 和按需绘制。构建产物不进 Git。重新构建会改写同名文件，若移除过模型，需检查 dist/assets 是否有旧文件。
 
 ## 数据与加载
 

@@ -1,6 +1,24 @@
 # 预览版开发指南
 
-使用原生 JavaScript 和相对路径 ES Modules。无需打包、运行时 CDN 或后台服务。开发时在项目根目录启动 README 所述静态服务器。
+使用原生 JavaScript 和相对路径 ES Modules。无需打包、运行时 CDN 或后台服务。浏览器需支持 WebGL 2。
+
+## 本地运行
+
+在项目根目录执行以下命令。
+
+```powershell
+python -B -m http.server 8712 --bind 127.0.0.1
+```
+
+打开[地图](http://127.0.0.1:8712/)，用 Ctrl+C 停止服务。ES 模块需要通过 HTTP 加载。另见[键鼠操作](../README.md#键鼠操作)和[静态候选包构建与验收](release.md)。
+
+## 界面调试
+
+- 本机预览可打开 http://127.0.0.1:8712/?render=0 。子目录部署时同样在路径后、# 条目编号前加 `?render=0`。例如 `./?render=0#king`。无头浏览器检查 UI 时可从此入口启动。
+- 设置顶部的「隐藏 3D 对象」和「显示 3D 对象」切换绘制状态。调试参数随当前地址保留，复制条目分享链接时自动移除。
+- 调试模式保留 WebGL 上下文、模型、相机和全部 Canvas 界面。世界树、沥青海、实体和粒子的动画与绘制暂停。背景只在进入该模式、调整尺寸或画质、恢复上下文时重绘。标签仍按相机投影更新。此模式仍有场景初始化、内存及界面绘制开销。
+
+索引输入框使用 EditContext。不支持时可用键盘、粘贴或触屏英文数字键盘，中文输入法支持视浏览器而定。
 
 ## 模块与更新
 
@@ -10,6 +28,9 @@
 - `src/ui/` 包含主题、布局、基础控件及各面板。绘制和命中检测都用 CSS 像素。修改索引行高时统一调整 `theme.js` 的 `directoryStyle.row`。
 - UI 按需重绘。新增异步操作更新界面后要调用 `invalidate()`。输入事件、相机变化、光标闪烁和滚动条过渡已有调度。文本缓存按内容、字体和可用宽度区分，字体加载完成后清空。
 - `src/core/debug.js` 中的 `renderControls` 控制预览版设置中的调试入口。设为 false 时仍可显式用 `?render=0` 调试，保留 WebGL 和背景。
+- `tree.js` 生成树体及着色器，`models.js` 生成微缩场景，`abyss.js` 和 `noosphere.js` 分别处理沃无与理念圈，`atmosphere.js` 生成背景和环境声。
+- `vendor/` 包含 Three.js 0.180.0 及同版本 OrbitControls、GLTFLoader 与 BufferGeometryUtils。扩展模块改用相对路径，见 [MIT 许可证](../vendor/LICENSE)。Meshopt 版本和许可见[构建说明](release.md)。
+- [深红之王](http://127.0.0.1:8712/#king)等独立模型按需加载，载入期间保留微缩模型。[Blender 源文件](../art/khahrakh.blend)由 Git LFS 跟踪。详见[美术说明](../art/README.md)和[区域制作与并行协作](workflow.md)。
 
 ## 新增语言
 
@@ -19,6 +40,8 @@
 4. 校对窄屏和长文案。未翻译的条目字段可留空。运行时缺少界面键会使用英文，正式纳入测试的语言包应补齐界面键和插值参数。
 
 ## 维护地图条目
+
+标注依据是 diogene_s 的[原图](https://www.reddit.com/r/SCP/comments/xnjuqq/a_better_drawn_possible_map_of_the_scp_multiverse/)，本地参考文件为 `refs/Possible Map of The SCP Multiverse.jpg`。中文名称可参考[中文站标签指导](https://scp-wiki-cn.wikidot.com/tag-guide)。发布前仍需核对手写标注、翻译页、各篇作者署名及许可。
 
 `data.js` 提供 ID 和坐标。`catalog.js` 按默认语言生成索引与地图标签的排序。条目的显示和检索只通过 `src/core/i18n.js` 读取语言资源。
 
