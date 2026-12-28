@@ -1,6 +1,10 @@
 # 静态构建与性能验收
 
-日常开发仍从根目录加载原生模块。候选包采用首屏区域分包，保留原始 GLB 和可编辑源文件。预览阶段不部署，正式上线前仍要核对地图及各条目的署名、来源与许可。
+日常开发从根目录加载原生模块。[在线地图](https://xiaofengdizhu.github.io/SCP-Multiverse-Map/) 使用首屏区域分包。
+
+## GitHub Pages
+
+推送到 `main` 后，[发布工作流](../.github/workflows/pages.yml) 在干净的 Ubuntu 环境中执行下方的依赖准备、测试和构建步骤。只有构建成功才会发布 `dist/`。Blender 源文件由 Git LFS 管理，网页只依赖普通 Git 跟踪的 GLB，构建时无需拉取 LFS。可在 [Actions](https://github.com/XiaofengdiZhu/SCP-Multiverse-Map/actions/workflows/pages.yml) 查看结果或手动重跑。
 
 ## 构建与预览
 

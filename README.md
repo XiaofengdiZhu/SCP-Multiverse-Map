@@ -1,6 +1,6 @@
 # SCP 多元宇宙 · 3D 互动地图
 
-中文 · [English](README_EN.md)
+**[打开互动地图](https://xiaofengdizhu.github.io/SCP-Multiverse-Map/)** · 中文 · [English](README_EN.md)
 
 这个项目把 **u/diogene_s** 在 Reddit 上发布的手绘地图 [A better drawn possible map of the SCP Multiverse](https://www.reddit.com/r/SCP/comments/xnjuqq/a_better_drawn_possible_map_of_the_scp_multiverse/) 做成了一张可以在浏览器里自由探索、可交互的 3D 地图。
 

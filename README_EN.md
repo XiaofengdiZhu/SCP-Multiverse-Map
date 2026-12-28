@@ -1,6 +1,6 @@
 # SCP Multiverse · Interactive 3D Map
 
-[中文](README.md) · English
+**[Explore the map](https://xiaofengdizhu.github.io/SCP-Multiverse-Map/)** · [中文](README.md) · English
 
 This project brings **u/diogene_s**’s hand-drawn map, [A better drawn possible map of the SCP Multiverse](https://www.reddit.com/r/SCP/comments/xnjuqq/a_better_drawn_possible_map_of_the_scp_multiverse/), into 3D so you can explore it in your browser.
 
