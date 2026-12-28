@@ -1,3 +1,4 @@
+import { loadModel } from '../model-loader.js'
 import * as T from '../../vendor/three.module.js'
 import { levels, streamLevels } from '../lod.js'
 
@@ -145,10 +146,7 @@ export function landmark(scene, n, config, proxy, map) {
   const update = effects(root, map, config.asset === 'worm')
   const detail = levels(117, 204)
   const resolve = streamLevels(async (tier) => {
-    const { GLTFLoader } = await import('../../vendor/GLTFLoader.js')
-    const suffix = ['-far', '-mid', ''][tier]
-    const url = new URL(`../../assets/${config.asset}${suffix}.glb`, import.meta.url)
-    const { scene: model, animations } = await new GLTFLoader().loadAsync(url.href)
+    const { scene: model, animations } = await loadModel(config.asset, tier)
     if (!model.getObjectByName(config.node)) throw Error('Missing ' + config.node)
     if (tier > 0 && config.asset === 'lamplight')
       model.traverse((o) => {
@@ -162,7 +160,7 @@ export function landmark(scene, n, config, proxy, map) {
   return (t, view) => {
     // Keep the existing batched miniature at overview scale and on network errors.
     const px = view.visible(root.position, n.scale * 0.84) ? view.pixels(root.position, n.scale) : 0
-    const next = px >= (root.visible ? 59 : 68) && resolve(detail(px))
+    const next = px >= (root.visible ? 59 : 68) && resolve(detail(px), undefined, view.deferExterior)
     proxy.hidden = root.visible = !!next
     if (!next) return
     if (current !== next) {

@@ -186,6 +186,7 @@ export function worlds(scene, rows, glowMap) {
     })
     const config = frontiers[n.id]
     if (config) {
+      n.asset = config.asset
       Object.assign(n.shot, { size: config.size, direction: config.direction })
       if (glowMap) models.push(landmark(scene, n, config, proxy, glowMap))
     }

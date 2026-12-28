@@ -1,3 +1,4 @@
+import { loadModel } from './model-loader.js'
 import * as T from '../vendor/three.module.js'
 import { levels, streamLevels } from './lod.js'
 import { sceneFade } from './scene-fade.js'
@@ -6,6 +7,7 @@ import { courtFlock, courtRim, courtSky } from './court-sky.js'
 // Local glTF coordinates, in Y-up space. Width and height include room for motion.
 export const scarlet = {
   id: 'king',
+  asset: 'scarlet-king',
   scale: 0.83,
   shots: {
     'scp-2317': {
@@ -43,6 +45,7 @@ export const scarlet = {
 
 export const court = {
   id: 'alagadda',
+  asset: 'alagadda',
   scale: 0.235,
   focusedDistance: 6,
   proximityDistance: 4,
@@ -83,6 +86,7 @@ export const court = {
 export function placeRegion(config, nodes) {
   const origin = nodes.find((n) => n.id === config.id)
   origin.region = config.id
+  origin.asset = config.asset
   const offset = new T.Vector3(origin.x, origin.y, origin.z)
   for (const [id, shot] of Object.entries(config.shots)) {
     const n = nodes.find((n) => n.id === id)
@@ -92,6 +96,7 @@ export function placeRegion(config, nodes) {
       y: anchor.y,
       z: anchor.z,
       region: config.id,
+      asset: config.asset,
       shot,
       scale: config.scale,
     })
@@ -140,19 +145,22 @@ export function createRegion(config, origin, world, proxy) {
   const flock = config.flock?.(root, exterior)
   const fade = sceneFade(config.fadeSeconds)
   const detail = levels(130, 360)
-  const resolve = streamLevels(async (tier) => {
-    const { GLTFLoader } = await import('../vendor/GLTFLoader.js')
-    const suffix = ['-far', '-mid', ''][tier]
-    const url = new URL(`../assets/${config.id}${suffix}.glb`, import.meta.url)
-    const { scene: model, animations } = await new GLTFLoader().loadAsync(url.href)
-    for (const shot of Object.values(config.shots)) {
-      if (!model.getObjectByName(shot.node)) throw Error('Missing region node ' + shot.node)
-    }
-    config.finish?.(model, exterior)
-    const mixer = animations.length ? new T.AnimationMixer(model) : null
-    for (const clip of animations) mixer.clipAction(clip).play()
-    return { model, mixer, tier }
-  })
+  let unavailable = false
+  const resolve = streamLevels(
+    async (tier) => {
+      const { scene: model, animations } = await loadModel(config.asset, tier)
+      for (const shot of Object.values(config.shots)) {
+        if (!model.getObjectByName(shot.node)) throw Error('Missing region node ' + shot.node)
+      }
+      config.finish?.(model, exterior)
+      const mixer = animations.length ? new T.AnimationMixer(model) : null
+      for (const clip of animations) mixer.clipAction(clip).play()
+      return { model, mixer, tier }
+    },
+    () => {
+      unavailable = true
+    },
+  )
   let current, environment, previous
   const frame = {
     root,
@@ -171,6 +179,9 @@ export function createRegion(config, origin, world, proxy) {
     const threshold = focused ? config.focusedDistance : config.proximityDistance
     const distance = view.distance(center)
     const near = !exteriorShot && distance < threshold
+    // Keep existing scenery through the fade without downloading objects
+    // that will disappear as soon as the interior arrives.
+    view.deferExterior = near && !unavailable
     if (near || view.visible(center, 2)) {
       const tier = detail(near || (focused && distance < 16) ? Infinity : view.pixels(center, 2.4))
       const next = resolve(tier)

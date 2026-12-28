@@ -78,7 +78,7 @@ export function meshLevels(source, build) {
 
 // Assets remain cached for the session. A late completion cannot change the
 // displayed tier. The current frame chooses the closest available substitute.
-export function streamLevels(load) {
+export function streamLevels(load, onUnavailable) {
   const loaded = new Map()
   const requested = new Set()
   const failed = new Set()
@@ -91,17 +91,18 @@ export function streamLevels(load) {
       (asset) => loaded.set(tier, asset),
       (err) => {
         failed.add(tier)
+        if (tier === 0) onUnavailable?.()
         console.warn('LOD unavailable', tier, err)
       },
     )
   }
-  return (target, now = performance.now()) => {
+  return (target, now = performance.now(), defer = false) => {
     if (pending !== target) {
       pending = target
       since = now
     }
     // Skip the intermediate download during a quick fly-through.
-    if (target !== 1 || !loaded.size || now - since > 180) request(target)
+    if (!defer && (target !== 1 || !loaded.size || now - since > 180)) request(target)
     for (const tier of loaded.keys()) {
       if (active === undefined || Math.abs(target - tier) < Math.abs(target - active)) active = tier
     }

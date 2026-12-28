@@ -1,10 +1,7 @@
+import { loadModel } from './model-loader.js'
 import * as T from '../vendor/three.module.js'
 import { scarlet } from './regions.js'
 import { levels, streamLevels } from './lod.js'
-
-const assets = ['-far', '-mid', ''].map(
-  (suffix) => new URL(`../assets/scarlet-king${suffix}.glb`, import.meta.url),
-)
 
 // Coal-black skin, narrow hot rim and fine branching mineral veins.
 function finish(material, clock) {
@@ -145,8 +142,7 @@ export function scarletKing(scene, proxy, glow) {
   let active,
     previous = -1
   const resolve = streamLevels(async (tier) => {
-    const { GLTFLoader } = await import('../vendor/GLTFLoader.js')
-    const { scene: model, animations } = await new GLTFLoader().loadAsync(assets[tier].href)
+    const { scene: model, animations } = await loadModel(scarlet.asset, tier)
     const materials = new Set()
     model.traverse((obj) => {
       if (obj.isMesh) materials.add(obj.material)
@@ -185,7 +181,7 @@ export function scarletKing(scene, proxy, glow) {
         ? (span * 2000) / view.distance(proxy.position)
         : 0
     const target = detail(Math.max(focusPixels, view.pixels(proxy.position, span)))
-    const next = resolve(target)
+    const next = resolve(target, undefined, view.deferExterior)
     proxy.visible = !next
     root.visible = !!next
     if (!next) return

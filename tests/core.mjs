@@ -187,6 +187,8 @@ test('Late downloads follow the live view and fly-through skips mid', async () =
   assert.equal(resolve(0, 0), undefined)
   finish[0]('far')
   await Promise.resolve()
+  assert.equal(resolve(2, 5, true), 'far')
+  assert.equal(finish[2], undefined)
   assert.equal(resolve(1, 10), 'far')
   assert.equal(resolve(2, 100), 'far')
   assert.equal(finish[1], undefined)

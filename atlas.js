@@ -2,6 +2,7 @@ import { createFocusProbe } from './src/focus.js'
 import { createRegion, court } from './src/regions.js'
 import { placeAtlas, mapped } from './src/placements.js'
 import { lodView } from './src/lod.js'
+import { primePanorama, prioritizeModel } from './src/model-loader.js'
 import { createCameraController } from './src/camera.js'
 import { createLayout } from './src/ui/layout.js'
 import { createControls } from './src/ui/controls.js'
@@ -46,6 +47,7 @@ const canvas = document.querySelector('#space'),
   hud = document.querySelector('#hud'),
   g = hud.getContext('2d')
 const state = createState(prefs)
+if (state.rendering) primePanorama()
 const typography = textLayout(g)
 const selection = detailSelection(g)
 const scene = new T.Scene(),
@@ -192,6 +194,7 @@ function focus(n, push = true, auto = false) {
   state.detailHidden = false
   detailBar.node = null
   state.selected = n
+  prioritizeModel(n?.asset)
   state.infoScroll = 0
   layout()
   aim(n && mapped(n) ? n : null)
@@ -209,6 +212,15 @@ function route(e) {
   }
   const n = nodes.find((n) => encodeURIComponent(n.id) === location.hash.slice(1))
   focus(n, false)
+  // A fresh deep link has no previous viewpoint. Start at the destination
+  // so the first LOD requests describe the shot, not the flight from home.
+  if (!s && n && !state.last) {
+    cam.position.copy(state.tween.q)
+    controls.target.copy(state.tween.p)
+    controls.update()
+    state.tween = null
+    save()
+  }
   if (s) {
     state.infoScroll = s.infoScroll || 0
     state.detailHidden = !!s.detailHidden

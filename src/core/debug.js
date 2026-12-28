@@ -1,5 +1,5 @@
-// Set renderControls to false for public builds. UI checks can always opt in through ?render=0.
+// The release builder hides debug controls. UI checks can opt in through ?render=0.
 export const debug = {
-  renderControls: true,
+  renderControls: typeof ATLAS_PACKS === 'undefined',
   paused: new URLSearchParams(location.search).get('render') === '0',
 }
