@@ -29,3 +29,7 @@
 | 返回全景 | `Home` |
 
 [本地运行](docs/development.md#本地运行) · [编号与出处](docs/catalog.md) · [宇宙观资料](docs/lore.md)
+
+## 许可与署名
+
+通用程序代码采用 MIT 许可，SCP 衍生内容采用 [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/deed.zh-hans) 许可。详见[许可范围](LICENSE)和[创作者与来源](CREDITS.txt)。

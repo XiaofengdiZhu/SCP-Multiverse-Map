@@ -1,4 +1,4 @@
-import { createRequire } from 'node:module'
+import { build } from 'esbuild'
 import {
   readFileSync as read,
   writeFileSync as write,
@@ -7,7 +7,6 @@ import {
   copyFileSync,
 } from 'node:fs'
 import { combine, compress, readModel } from './glb.mjs'
-const { build } = createRequire(import.meta.url)('esbuild')
 const bench = process.argv.includes('--bench')
 const variants = ['split', 'overview', 'regions']
 const files = readdirSync('assets')
@@ -50,6 +49,8 @@ for (const mode of bench ? variants : ['regions']) {
     outfile: out + '/atlas.js',
   })
   copyFileSync('index.html', out + '/index.html')
+  copyFileSync('LICENSE', out + '/LICENSE.txt')
+  copyFileSync('CREDITS.txt', out + '/CREDITS.txt')
   copyFileSync('vendor/LICENSE', out + '/THREE-LICENSE.txt')
   copyFileSync('vendor/meshopt/LICENSE', out + '/MESHOPT-LICENSE.txt')
   write(out + '/.nojekyll', '')

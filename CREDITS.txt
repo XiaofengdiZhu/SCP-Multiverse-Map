@@ -1,0 +1,44 @@
+﻿SCP 多元宇宙 · 3D 互动地图  /  SCP Multiverse Map
+XiaofengdiZhu
+https://github.com/XiaofengdiZhu/SCP-Multiverse-Map
+
+原图  /  Original map
+A better drawn possible map of the SCP Multiverse — u/diogene_s
+https://www.reddit.com/r/SCP/comments/xnjuqq/a_better_drawn_possible_map_of_the_scp_multiverse/
+
+本项目沿用原图的世界关系，重新设计三维布局、造型和动画。
+This unofficial adaptation reimagines the drawing in three dimensions
+with new spatial arrangements, models and animation.
+
+故事和资料  /  Stories and sources
+SCP Wiki — https://scp-wiki.wikidot.com/
+SCP 基金会中文分部 — https://scp-wiki-cn.wikidot.com/
+The Wanderers' Library — https://wanderers-library.wikidot.com/
+
+感谢原作者、译者和画师。条目卡片链接到对应的故事或背景资料。
+Each entry links to its source or related reading. Author and source notes
+are collected in the following project documents.
+
+https://github.com/XiaofengdiZhu/SCP-Multiverse-Map/blob/main/docs/catalog.md
+https://github.com/XiaofengdiZhu/SCP-Multiverse-Map/blob/main/docs/lore.md
+https://github.com/XiaofengdiZhu/SCP-Multiverse-Map/blob/main/art/README.md
+
+基金会标志  /  Foundation emblem
+Original design by far2, high-resolution version by Aelanna.
+The atlas adapts the emblem as a three-dimensional relief.
+https://commons.wikimedia.org/wiki/File:SCP_Foundation_(emblem).svg
+
+许可  /  Licenses
+SCP 衍生内容采用 CC BY-SA 3.0 许可。转载和改编时请注明原作者、来源与改动，并以相同许可分享。
+SCP-derived content is shared under CC BY-SA 3.0. Credit the creators,
+link to the sources, identify changes and share adaptations alike.
+https://creativecommons.org/licenses/by-sa/3.0/
+
+通用程序代码采用 MIT 许可。第三方库保留各自的许可和版权声明。
+General-purpose software is MIT-licensed. Third-party libraries retain
+their own licenses and notices.
+
+Three.js, OrbitControls, GLTFLoader, BufferGeometryUtils — three.js authors, MIT
+https://github.com/mrdoob/three.js
+meshoptimizer — Arseny Kapoulkine, MIT
+https://github.com/zeux/meshoptimizer

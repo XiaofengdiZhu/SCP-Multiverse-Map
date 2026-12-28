@@ -18,12 +18,12 @@
 
 下面的桥接脚本只重新制作王体，会覆盖 `art/khahrakh.blend`。只改区域时直接跳到下一节。两步都应先另存需要保留的手工修改。
 
-在仓库根目录使用 Blender 5.2 和已启用的 MCP for Blender 2.11 插件。插件的定时器需要图形窗口。以独立场景启动，不要把启动脚本用于其他工作文件。PowerShell 示例中的 Blender 路径按本机调整。
+在仓库根目录使用 Blender 5.2 和已启用的 MCP for Blender 2.11 插件。插件的定时器需要图形窗口。以独立场景启动，不要把启动脚本用于其他工作文件。PowerShell 示例假设 blender 在 PATH 中，也可以直接指定可执行文件路径。
 
 ```powershell
 New-Item -ItemType Directory -Force temp
 $env:TEMP = $env:TMP = (Resolve-Path temp).Path
-Start-Process -FilePath 'D:\Blender Foundation\Blender 5.2\blender.exe' -ArgumentList '--factory-startup --addons blender_mcp --python art/start_mcp.py' -WorkingDirectory $PWD
+Start-Process -FilePath (Get-Command blender -CommandType Application).Source -ArgumentList '--factory-startup --addons blender_mcp --python art/start_mcp.py' -WorkingDirectory $PWD
 ```
 
 窗口初始化后在同一目录执行以下命令。第一条检查插件握手，第二条通过该插件的本机套接字发送生成脚本。

@@ -11,6 +11,7 @@ export function createHud({
   selection,
   detailBar,
   preferences,
+  about,
   labels,
   drawKeyboardFocus,
   text,
@@ -41,8 +42,17 @@ export function createHud({
       info(state.selected)
     if (!state.infoRect) selection.clear()
     if (!state.infoRect?.max) detailBar.node = null
-    if (state.settings) preferences()
+    if (state.settings === 'preferences') preferences()
     if (!state.list || state.wide) labels()
+    if (state.settings === 'about') {
+      // Only the modal owns input, even over a docked index.
+      state.panelRect = null
+      state.zones = []
+      state.tip = null
+      about()
+      drawKeyboardFocus()
+      return
+    }
     drawKeyboardFocus()
     if (!state.rendering && !state.settings && !compact() && !(state.list && !state.wide)) {
       text(msg('debug.status'), state.W / 2, state.H - 81, 11, muted, 'center', 600)

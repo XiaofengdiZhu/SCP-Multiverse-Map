@@ -99,7 +99,7 @@ export function createHeader({
       'settings',
       '',
       () => {
-        state.settings = !state.settings
+        state.settings = state.settings ? false : 'preferences'
         state.tour = 0
         search.close()
         if (state.settings && !state.wide) {

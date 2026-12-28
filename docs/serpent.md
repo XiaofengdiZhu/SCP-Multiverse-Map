@@ -22,7 +22,7 @@
 ```powershell
 node art/inspect_serpent.mjs --obj
 $env:TEMP = $env:TMP = (Resolve-Path temp/serpent4).Path
-& 'D:\Blender Foundation\Blender 5.2\blender.exe' --background --factory-startup --python-exit-code 1 --python-expr "import bpy, pathlib; p=pathlib.Path('temp/serpent4').resolve(); bpy.ops.wm.read_factory_settings(use_empty=True); bpy.ops.wm.obj_import(filepath=str(p/'serpent.obj')); print('meshes',len(bpy.data.meshes),'polygons',sum(len(m.polygons) for m in bpy.data.meshes)); bpy.ops.wm.save_as_mainfile(filepath=str(p/'serpent.blend'))"
+& blender --background --factory-startup --python-exit-code 1 --python-expr "import bpy, pathlib; p=pathlib.Path('temp/serpent4').resolve(); bpy.ops.wm.read_factory_settings(use_empty=True); bpy.ops.wm.obj_import(filepath=str(p/'serpent.obj')); print('meshes',len(bpy.data.meshes),'polygons',sum(len(m.polygons) for m in bpy.data.meshes)); bpy.ops.wm.save_as_mainfile(filepath=str(p/'serpent.blend'))"
 ```
 
 ## 第五阶段补充微景

@@ -1,10 +1,10 @@
 from pathlib import Path
 import os
+from playwright.sync_api import sync_playwright
 
 Path("temp").mkdir(exist_ok=True)
 
 os.environ["TMP"] = os.environ["TEMP"] = str(Path("temp").resolve())
-from playwright.sync_api import sync_playwright
 
 with sync_playwright() as p:
     b = p.chromium.launch(args=[])
@@ -90,6 +90,29 @@ with sync_playwright() as p:
     )
     key("Tab")
     assert state()["keyboardKey"] == "render"
+    key("Shift+Tab")
+    assert state()["keyboardKey"] == "about"
+    key("Enter")
+    assert state()["settings"] == "about" and not button("search")
+    assert state()["keyboardKey"] == "about.close"
+    page.evaluate("() => {window.links=[]; window.open=(...args)=>links.push(args)}")
+    for name in ["github", "source", "credits"]:
+        click("about." + name)
+    github, source, credits = page.evaluate("links")
+    assert github[0] == "https://github.com/XiaofengdiZhu/SCP-Multiverse-Map"
+    assert "/r/SCP/comments/xnjuqq/" in source[0]
+    assert credits[0] == "./CREDITS.txt"
+    assert all(
+        link[1:] == ["_blank", "noopener,noreferrer"]
+        for link in [github, source, credits]
+    )
+    eye = state()["eye"]
+    page.mouse.move(25, 200)
+    page.mouse.wheel(0, 450)
+    wait()
+    assert state()["eye"] == eye
+    key("Escape")
+    assert state()["keyboardKey"] == "about" and state()["list"]
     key("Escape")
     key("Tab")
     key("Tab")
@@ -135,6 +158,21 @@ with sync_playwright() as p:
     assert state()["infoRect"]["y"] >= 60
     click("settings")
     assert not button("fly")
+    page.touchscreen.tap(*button("about")[1:3])
+    wait()
+    for w, h in [(568, 320), (320, 568), (390, 844)]:
+        resize(w, h)
+        for _, x, y, width, height in state()["buttons"]:
+            assert width / 2 <= x <= w - width / 2
+            assert height / 2 <= y <= h - height / 2
+    click("about.close")
+    click("lang")
+    click("about")
+    page.mouse.click(8, 8)
+    wait()
+    assert button("about") and state()["selected"] == "tree"
+    click("lang")
+    resize(568, 320)
     click("index")
     click("search")
     assert button("key1")[1] > 310 and state()["panelRect"]["viewport"] >= 64

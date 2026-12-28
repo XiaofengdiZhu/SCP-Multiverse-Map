@@ -1,19 +1,20 @@
-# 第六阶段 · 本地静态候选包
+# 静态构建与性能验收
 
 日常开发仍从根目录加载原生模块。候选包采用首屏区域分包，保留原始 GLB 和可编辑源文件。预览阶段不部署，正式上线前仍要核对地图及各条目的署名、来源与许可。
 
 ## 构建与预览
 
-在仓库根目录执行。实测 Node 24、esbuild 0.23.1 和 Python 3.11。esbuild 只用于离线合并和压缩模块。若当前项目已能解析 esbuild，可省略 NODE_PATH。本机复用现有副本。
+在仓库根目录执行。推荐 Node.js 24 和 npm。首次构建或锁文件变更后使用 `npm ci` 按 package-lock.json 准备 esbuild。它仅用于构建，准备好依赖后可离线构建。直接预览源码无需 npm 依赖。
 
 ```powershell
 New-Item -ItemType Directory -Force temp | Out-Null
 $env:TEMP = $env:TMP = (Resolve-Path temp).Path
-$env:NODE_PATH = 'D:/Projects/md/node_modules'
-node tools/release.mjs
+npm ci
+npm test
+npm run build
 ```
 
-同一台 [8712 预览服务](development.md#本地运行) 可打开[候选包](http://127.0.0.1:8712/dist/)、[缢王](http://127.0.0.1:8712/dist/#map-301-2195)与[深红之王](http://127.0.0.1:8712/dist/#king)。`dist/` 独立运行，含 .nojekyll、HTML、单个 ES 模块、assets 和两份第三方许可证。仅使用相对路径。默认隐藏调试按钮，`?render=0` 仍保留 WebGL 和按需绘制。构建产物不进 Git。重新构建会改写同名文件，若移除过模型，需检查 dist/assets 是否有旧文件。
+同一台 [8712 预览服务](development.md#本地运行) 可打开[候选包](http://127.0.0.1:8712/dist/)、[缢王](http://127.0.0.1:8712/dist/#map-301-2195)与[深红之王](http://127.0.0.1:8712/dist/#king)。`dist/` 独立运行，含 .nojekyll、HTML、单个 ES 模块、assets、项目许可、署名文件和两份第三方许可证。仅使用相对路径。默认隐藏调试按钮，`?render=0` 仍保留 WebGL 和按需绘制。构建产物不进 Git。重新构建会改写同名文件，若移除过模型，需检查 dist/assets 是否有旧文件。
 
 ## 数据与加载
 
@@ -25,7 +26,7 @@ node tools/release.mjs
 ## 复测
 
 ```powershell
-node tools/release.mjs --bench
+npm run build:bench
 python -B -X utf8 tests/startup.py
 python -B -X utf8 tests/release.py
 ```

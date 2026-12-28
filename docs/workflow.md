@@ -46,7 +46,7 @@
 $job = New-Item -ItemType Directory -Force -Path temp/region-review
 $env:TEMP = $env:TMP = $job.FullName
 $env:PYTHONDONTWRITEBYTECODE = '1'
-$blender = 'D:\Blender Foundation\Blender 5.2\blender.exe'
+$blender = (Get-Command blender -CommandType Application).Source
 & $blender --background --factory-startup art/scarlet_domain.blend --python-expr "import bpy; print([o.name for o in bpy.context.scene.objects if o.type=='EMPTY'])"
 ```
 

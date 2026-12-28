@@ -160,7 +160,10 @@ export function createKeyboard({
       if (search.key(e)) return
     }
     if (e.key === 'Escape') {
-      if (state.settings) {
+      if (state.settings === 'about') {
+        state.settings = 'preferences'
+        state.keyboardKey = 'about'
+      } else if (state.settings) {
         state.settings = false
         state.keyboardKey = 'settings'
       } else if (state.list && !state.wide) toggleList()

@@ -29,3 +29,7 @@ Looking for a particular SCP? Open the **Index** and search by number or name to
 | Return to the overview | `Home` |
 
 Further reading in Chinese · [Run locally](docs/development.md#本地运行) · [SCP numbers and sources](docs/catalog.md) · [Multiverse lore](docs/lore.md)
+
+## Licenses and credits
+
+The general-purpose code uses the MIT License. SCP-derived content is shared under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). See [license terms](LICENSE) and [creator credits](CREDITS.txt).

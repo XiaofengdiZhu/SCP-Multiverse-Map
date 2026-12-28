@@ -1,0 +1,46 @@
+SCP Multiverse Map
+==================
+
+The licenses below apply to different parts of the project. See CREDITS.txt
+for the original map, source works, and third-party software notices.
+
+SCP-derived content — CC BY-SA 3.0
+----------------------------------
+
+The SCP-derived map, entry text, translations, artwork, models, scene designs,
+animations and screenshots are shared under Creative Commons Attribution-
+ShareAlike 3.0 Unported, including expressive content encoded in source files.
+Credit the relevant creators, identify adaptations, link to the license, and
+share adaptations under the same terms. The original works belong to their
+respective creators. No additional rights in third-party works are granted.
+
+https://creativecommons.org/licenses/by-sa/3.0/
+https://creativecommons.org/licenses/by-sa/3.0/legalcode
+
+General-purpose software — MIT License
+--------------------------------------
+
+The MIT terms below cover the original general-purpose software, including
+navigation, UI infrastructure, rendering utilities, and build and test tools.
+They do not cover the SCP-derived content above. Third-party libraries retain
+their respective licenses.
+
+Copyright (c) 2026 XiaofengdiZhu and contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.

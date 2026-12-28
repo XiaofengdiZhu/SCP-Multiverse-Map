@@ -46,6 +46,29 @@ with sync_playwright() as pw:
         assert not requests and not errors, (requests, errors)
         page.mouse.click(1053, 43)
         page.evaluate("stepFrame()")
+        if not entry:
+            page.evaluate(
+                "() => {window.links=[];window.open=url=>links.push(new URL(url,location.href).href)}"
+            )
+            for key in [
+                "Shift+Tab",
+                "Enter",
+                "Tab",
+                "Enter",
+                "Tab",
+                "Enter",
+                "Tab",
+                "Enter",
+                "Escape",
+            ]:
+                page.keyboard.press(key)
+                page.evaluate("stepFrame()")
+            github, original, credits = page.evaluate("links")
+            assert github == "https://github.com/XiaofengdiZhu/SCP-Multiverse-Map"
+            assert "/r/SCP/comments/xnjuqq/" in original
+            assert credits.endswith("/dist/CREDITS.txt")
+            assert page.request.get(credits).body() == Path("CREDITS.txt").read_bytes()
+            assert Path("dist/LICENSE.txt").read_bytes() == Path("LICENSE").read_bytes()
         page.mouse.click(966, 105)
         assert "render=0" not in page.evaluate("location.href")
         page.keyboard.press("Escape")

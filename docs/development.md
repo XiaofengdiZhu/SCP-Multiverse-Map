@@ -12,6 +12,10 @@ python -B -m http.server 8712 --bind 127.0.0.1
 
 打开[地图](http://127.0.0.1:8712/)，用 Ctrl+C 停止服务。ES 模块需要通过 HTTP 加载。另见[键鼠操作](../README.md#键鼠操作)和[静态候选包构建与验收](release.md)。
 
+## 关于与许可
+
+设置中的「关于」使用 Canvas 绘制。项目链接与原图链接在 `src/ui/settings.js`，双语文案在 `locales/en.js` 与 `locales/zh-CN.js`。仓库名称为 `XiaofengdiZhu/SCP-Multiverse-Map`。项目许可范围见 [LICENSE](../LICENSE)，来源见 [CREDITS.txt](../CREDITS.txt)。静态包一并保留这些文件以及第三方库的许可声明。
+
 ## 界面调试
 
 - 本机预览可打开 http://127.0.0.1:8712/?render=0 。子目录部署时同样在路径后、# 条目编号前加 `?render=0`。例如 `./?render=0#king`。无头浏览器检查 UI 时可从此入口启动。
