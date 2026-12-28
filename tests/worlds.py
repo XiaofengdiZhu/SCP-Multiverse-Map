@@ -9,6 +9,31 @@ folder = Path("temp/batch")
 folder.mkdir(parents=True, exist_ok=True)
 os.environ["TMP"] = os.environ["TEMP"] = str(folder.resolve())
 probe = """
+import {areas as areaConfig} from './src/areas.js'
+window.areaHome=(lang,density,id)=>{
+  if(i18n.locale!==lang)i18n.cycle()
+  state.density=density
+  show('home',false)
+  if(id){
+    controls.target.copy(nodes.find(n=>n.id===id))
+    cam.position.copy(controls.target)
+    cam.position.z+=13
+    cam.lookAt(controls.target)
+    cam.updateMatrixWorld()
+  }
+  draw()
+  return nodes.filter(n=>areaConfig[n.id]).map(n=>{
+    const zones=state.zones.filter(z=>z.key==='object:'+n.id)
+    const z=zones.at(-1)
+    return [n.id,zones.length,z&&[z.x+z.w/2,z.y+z.h/2]]
+  })
+}
+window.areaFocused=id=>{
+  updateCamera(performance.now()+1000,0)
+  cam.updateMatrixWorld()
+  draw()
+  return state.selected?.id===id && !!state.infoRect && cam.position.distanceTo(controls.target)>(state.selected.shot?.overview?3:0)
+}
 window.branchLabels=()=>{
  const {density,rendering}=state
  function shot(z,level){
@@ -79,7 +104,7 @@ window.show=(id,render=true,angle=0)=>{
 """
 with sync_playwright() as pw:
     browser = pw.chromium.launch()
-    page = browser.new_page(viewport={"width": 1060, "height": 720})
+    page = browser.new_page(viewport={"width": 1060, "height": 720}, has_touch=True)
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
@@ -135,5 +160,33 @@ with sync_playwright() as pw:
     page.set_viewport_size({"width": 1100, "height": 760})
     page.wait_for_timeout(150)
     assert page.evaluate("guardAndPick()")
+    for w, h, lang in [(1100, 760, "zh-CN"), (390, 844, "en"), (740, 360, "zh-CN")]:
+        page.set_viewport_size({"width": w, "height": h})
+        page.wait_for_timeout(120)
+
+        def labels(density, target=None):
+            rows = page.evaluate("args=>areaHome(...args)", [lang, density, target])
+            return {key: (count, xy) for key, count, xy in rows}
+
+        # Ignore the physical object hit zones that remain when names are off.
+        off = labels(0)
+        assert len(off) >= 19 and "map-655-1946" not in off
+        visible = {key for key, (count, _) in labels(1).items() if count > off[key][0]}
+        assert {"map-317-2642", "map-286-2675", "map-1012-1049", "map-1556-2678"} <= visible
+        if w >= 1000:
+            assert {"alagadda", "corbenic", "mainline", "voru", "map-640-657"} <= visible
+        for key in off:
+            if key not in visible and w < 1000:
+                continue
+            target = None if key in visible else key
+            baseline = labels(0, target)[key][0] if target else off[key][0]
+            count, xy = labels(1, target)[key]
+            assert count > baseline, (w, key, count)
+            if w >= 1000:
+                page.mouse.click(*xy)
+            else:
+                page.touchscreen.tap(*xy)
+            assert page.evaluate("areaFocused", key), (w, key)
+        print(w, lang, "area clicks OK")
     assert not errors, errors
     browser.close()

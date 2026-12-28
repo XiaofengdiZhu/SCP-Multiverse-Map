@@ -418,13 +418,25 @@ export function tableau(id, p, rod, c) {
       for (let j = 0; j < 3; j++) p('ring', 0x292659, 0, 0, 0, 0.57, 0.57, 0.57, 0, j * 0.32)
       break
     }
-    case '1556-2678':
+    case '1556-2678': {
+      // Broken basalt plain with narrow silhouettes along the horizon.
+      for (let j = -5; j <= 5; j++) {
+        const x = j * 0.088,
+          z = 0.06 * Math.cos(j * 2)
+        p('rock', 0x27283c, x, -0.125, z, 0.29, 0.18 + 0.062 * Math.cos(j), 0.36)
+        const h = 0.12 + 0.29 * Math.pow(Math.cos(j * 1.74), 6)
+        box(0x181828, x, h / 2 - 0.08, z - 0.05, 0.046, h, 0.06, 0, 0, 0.11 * Math.sin(j))
+        p('cone', 0x615672, x, h - 0.05, z - 0.05, 0.063, 0.085, 0.071)
+        p('+box', 0xe8ab7a, x, h * 0.57 - 0.074, z - 0.015, 0.009, 0.03, 0.01, 0, 0, 0, 2)
+      }
+      break
+    }
     case '389-365':
     case '317-2642': {
       p('rock', 0x6c6155, 0, -0.21, 0, 0.94, 0.32, 0.74)
       if (id === '389-365')
         for (let j = -1; j <= 1; j++) pine(j * 0.172, -0.12, 0, 0.32 + 0.12 * Math.cos(2 * j), 0x328271)
-      else if (id === '317-2642')
+      else
         for (const k of [-1, 1]) {
           const col = k === 1 ? 0xf492bb : silver
           const x = k * 0.109,
@@ -437,18 +449,6 @@ export function tableau(id, p, rod, c) {
           for (const leg of [-1, 1])
             rod(col, [x + leg * 0.018, y - 0.18, 0], [x + leg * 0.046, -0.103, 0], 0.033)
         }
-      else
-        for (let j = -3; j <= 3; j++)
-          p(
-            'rock',
-            0xb19775,
-            j * 0.089,
-            -0.069,
-            0.042 * Math.cos(j),
-            0.18,
-            0.12 + 0.1 * Math.cos(j * 2),
-            0.21,
-          )
       break
     }
     case '423-2931': {

@@ -1,6 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { Scene, Vector3 } from '../vendor/three.module.js'
+import { Scene, Vector3, PerspectiveCamera } from '../vendor/three.module.js'
+import { baseline, createAreaLabels } from '../src/ui/area-labels.js'
+import { areas } from '../src/areas.js'
 import { nodes } from '../data.js'
 import { placeAtlas, mapped } from '../src/placements.js'
 import { worlds } from '../src/worlds/index.js'
@@ -13,6 +15,76 @@ function build() {
   const update = worlds(scene, miniatures)
   return { rows, scene, update, miniatures }
 }
+
+test('Area names stay upright as the baseline turns edge-on and reverses', () => {
+  const a = { x: 0, y: 60 },
+    b = { x: 110, y: 0 },
+    m = { x: 55, y: 15 }
+  const front = baseline(a, m, b)
+  assert.deepEqual(baseline(b, m, a), front)
+  assert.ok(front.angle < 0 && front.u > 0 && front.bend > 0)
+  assert.equal(Math.abs(baseline(a, m, { x: 0, y: 0 }).angle), 0)
+})
+
+test('Area lines match their catalogue language and overview shots preserve model sizes', () => {
+  const { rows } = build()
+  const zh = createI18n('zh-CN')
+  const en = createI18n('en')
+  for (const id of Object.keys(areas)) {
+    const n = rows.find((item) => item.id === id)
+    for (const lang of [en, zh]) assert.equal(lang.areaLines(n).join(' '), lang.name(n))
+    if (areas[id].overview) assert.ok(n.shot.overview.size[0] > n.scale * n.shot.size[0])
+    else assert.ok(n.shot || id === 'voru', id)
+  }
+  assert.deepEqual(zh.areaLines({ id: 'map-317-2642' }), ['乌有意'])
+  assert.deepEqual(zh.areaLines({ id: 'map-1556-2678' }), ['Great', 'Wastes'])
+})
+
+test('Area names fade with partial cover and release their hit targets up close or behind bark', () => {
+  const { rows } = build()
+  const n = rows.find((r) => r.id === 'map-1556-2678')
+  const cam = new PerspectiveCamera(46, 1.5, 0.035, 240)
+  const state = { W: 1080, H: 720, rendering: true, density: 1, motion: false }
+  let covered = 0,
+    zones = 0
+  const noop = () => {}
+  const g = {
+    save: noop,
+    restore: noop,
+    translate: noop,
+    rotate: noop,
+    scale: noop,
+    strokeText: noop,
+    fillText: noop,
+    measureText: () => ({ width: 18 }),
+  }
+  const { drawAreas } = createAreaLabels({
+    state,
+    cam,
+    g,
+    labelOrder: [n],
+    i18n: createI18n('en'),
+    zone: () => zones++,
+    dock: () => 0,
+    hiddenByTree: () => covered-- > 0,
+  })
+  function view(distance, count) {
+    cam.position.copy(n)
+    cam.position.z += distance
+    cam.updateMatrixWorld()
+    covered = count
+    zones = 0
+    drawAreas(() => false, [])
+    return zones
+  }
+  assert.ok(view(25, 0) > 0)
+  const clear = g.globalAlpha
+  assert.ok(view(25, 3) > 0)
+  assert.ok(g.globalAlpha < clear)
+  assert.equal(view(25, 7), 0)
+  assert.equal(view(2, 0), 0)
+  assert.ok(view(25, 0) > 0)
+})
 
 test('Every mapped file has a dedicated shot or an established overview', () => {
   const { rows, scene, miniatures } = build()

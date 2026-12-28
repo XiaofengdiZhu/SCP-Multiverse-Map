@@ -10,6 +10,19 @@
 - [理念圈](noosphere.md)包括两层膜、SCP-3125、SCP-5800、其他概念结构与拉长的人形。
 - [来世](afterlife.md)包括戈比尼克三月、森林、倒生树、死之三兄弟等九个机位。
 
+## 区域地名
+
+19 个区域分两层显示，地名与普通标签共用屏幕空间，全景为主要对象保留至少四个普通标签名额。
+
+- 全景优先显示 Nevermeant 与 Void（共用曲线，分两行独立点选）、Great Wastes、Local Branch and Clusters、Dreas、The Palisade、Mainline、Our Noosphere、Other Noospheres、Alagadda、Corbenic、Remains of the First Hytoth 和 Voru。
+- 拉近后逐渐显示 Tumulus、Baseline、Adjacent Spaces、Other Noospheric Constructs、Adlivun 和 Unreality。The Wanderers’ Library 使用普通对象标签。高密度模式在更远处显示这组地名。屏幕空间不足或树干遮挡时会省略部分名称。
+
+地名和模型共享索引 ID，保留原有收藏及链接。关闭标签时仍能点选近处模型。
+
+- 在 `src/areas.js` 中按 ID 登记三维二次曲线的三个控制点（相对模型锚点）、样式和可选的区域取景尺寸。已有独立镜头的对象沿用原取景，次级地名设置 `detail: true`。取景使用世界单位，点击模型的范围沿用其自身尺寸。
+- 多行名称在各语言的条目内配置 `areaLines`。未配置时采用该语言的完整名称，名称缺失时按英文条目排版。Great Wastes 与 Local Branch and Clusters 暂保留英文。
+- `src/ui/area-labels.js` 在 Canvas 投影曲线，沿七个采样点检测树皮遮挡。区域地名与普通标签共用面板避让，按字形留出空间。近景淡出，进入阿拉卡达后隐藏。用 `tests/worlds.py` 检查三种屏幕布局下的鼠标和触屏点选。
+
 ## 微缩对象与参考
 
 按原图 1714 × 4096 的左、上、右、下像素记录。先看整图，在放大局部核对标注和方向。编号对应的中英文资料、署名与许可见[档案目录](catalog.md)，另有[宇宙观资料](lore.md)及[十五个细节的考据](serpent.md#第五阶段补充微景)。所有几何、纹理和着色在本地生成，未引入网络图像或第三方模型。缩略造型用物件、情节或图中符号识别条目，颜色和底座是展示设计。

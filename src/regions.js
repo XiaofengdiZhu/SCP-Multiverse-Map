@@ -111,11 +111,14 @@ function framing(n, state, width, portrait) {
 }
 
 export function regionShot(n, p, cam, state, width, portrait) {
-  const { direction, size } = n.shot
+  const { direction, overview } = n.shot
+  const size = overview?.size ?? n.shot.size
+  if (overview) p.add(new T.Vector3(...overview.offset))
   const { availableW, availableH, centerY } = framing(n, state, width, portrait)
   const focal = state.H * cam.projectionMatrix.elements[5] * 0.5
   const distance =
-    n.scale * (focal * Math.max(size[0] / availableW, size[1] / availableH) + size[1] * 0.12)
+    (overview ? 1 : n.scale) *
+    (focal * Math.max(size[0] / availableW, size[1] / availableH) + size[1] * 0.12)
   const eye = new T.Vector3(...direction).normalize()
   if (portrait) {
     const up = new T.Vector3(0, 1, 0)

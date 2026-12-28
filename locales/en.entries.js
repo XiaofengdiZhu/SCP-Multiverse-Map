@@ -1110,7 +1110,7 @@ export default {
   },
   'map-640-657': {
     name: 'Dreas',
-    aliases: 'Dre’as',
+    aliases: 'Dre’as|Dreams',
     description:
       'Dreas takes shape from the dreams of thinking beings. Dreams change constantly, but recurring images shared by many sleepers help hold the realm together. The Foundation knows no ordinary entrance through SCP-6125. Its explorers rely on dream manipulation or an experimental device.',
     slug: 'scp-6125',
@@ -1174,18 +1174,21 @@ export default {
   },
   'map-162-1264': {
     name: 'Our Noosphere',
+    areaLines: ['Our', 'Noosphere'],
     description:
       'The space of ideas accessible to human minds. Two people an ocean apart can picture the same number or recall the same story. For an anomaly that travels through ideas, that shared concept offers a route between them.',
     slug: 'scp-8276/offset/1',
   },
   'map-203-1104': {
     name: 'Other Noospheric Constructs',
+    areaLines: ['Other Noospheric', 'Constructs'],
     description:
       'Relationships between ideas can form persistent structures. Foundation researchers chart their positions relative to familiar clusters of memories and myths.',
     slug: 'scp-8276/offset/1',
   },
   'map-66-1537': {
     name: 'Other Noospheres',
+    areaLines: ['Other', 'Noospheres'],
     description:
       'Other intelligent species have conceptual spaces of their own. While studying SCP-8276, researchers found a structure resembling a rabbit burrow beside the concepts of Celtic mythology in both human and Fae noospheres.',
     slug: 'scp-8276/offset/1',
@@ -1199,6 +1202,7 @@ export default {
   },
   'map-1012-1049': {
     name: 'Local Branch and Clusters',
+    areaLines: ['Local Branch', 'and Clusters'],
     description:
       'Universes with closely related histories can form clusters. In one family of worlds visited through Lampeter, the Mongol Empire survived and nomadic societies spread across the Earth. Only a few of these worlds have stations, so the routes open to travellers reveal just a fraction of the possible histories.',
     slug: 'scp-7005',
@@ -1373,6 +1377,7 @@ export default {
   },
   'map-1232-865': {
     name: 'Adjacent Spaces',
+    areaLines: ['Adjacent', 'Spaces'],
     description:
       'Ordinary life can border places that obey very different rules. Some are communities where anomalous activity is a daily occurrence. Others, such as the forest in SCP-4000, have hazards so particular that visitors must avoid giving the same thing a consistent name.',
     slug: 'nexus-series',
@@ -1588,6 +1593,7 @@ export default {
   },
   'map-1556-2678': {
     name: 'Great Wastes',
+    areaLines: ['Great', 'Wastes'],
     description:
       'An ink-black plain where towers and writhing shapes appear and disappear on the horizon. Sudden fluctuations in reality tear away whole stretches of ground. Explorers reported a crushing pressure, and two heard gears grinding, voices chanting and someone struggling for breath near the black growths.',
     slug: 'scp-6125/offset/1',
@@ -1672,6 +1678,7 @@ export default {
   },
   'map-633-3556': {
     name: 'Remains of the First Hytoth',
+    areaLines: ['Remains of the', 'First Hytoth'],
     description:
       'In Ortothan myth, an unnamed entity devoured the first universe. Those who escaped endured the chaos of Voru until a new cosmos formed. Seven leaders among the survivors pledged to protect it and became the Seven Saints.',
     slug: 'second-hytoth-hub',

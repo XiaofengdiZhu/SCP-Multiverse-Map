@@ -1,3 +1,4 @@
+import { areas } from '../areas.js'
 import { lowerMarks } from '../lower-roots.js'
 import { crownDepth } from '../crown.js'
 import { workshop } from './atelier.js'
@@ -95,6 +96,7 @@ export function arrange(rows) {
       region: y > 4 ? 'crown' : y > 0 ? 'boughs' : 'roots',
       shot: {
         node: n.id,
+        overview: areas[n.id]?.overview,
         size: [1.51, 1.46],
         direction: n.id === 'scp-4525' ? [0.95, -0.14, 1] : [0.14, 0.22, 1],
       },
@@ -140,7 +142,7 @@ export function worlds(scene, rows) {
         // Small faceted beacon only at distances where the diorama
         // would collapse to fewer than a dozen pixels.
         p('+gem', color, 0, 0, 0, 0.45, 0.58, 0.45, 0, 0, 0, 0)
-        if (!suspended.has(id)) {
+        if (!areas[n.id] && !suspended.has(id)) {
           p('+ring', color, 0, -0.37, 0, 0.84, 0.84, 0.84, Math.PI / 2)
           p('tube', 0x132233, 0, -0.381, 0, 0.822, 0.023, 0.822)
           p('ring', color, 0, -0.366, 0, 0.67, 0.67, 0.67, Math.PI / 2, 0, 0, 2)

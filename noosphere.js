@@ -4,31 +4,36 @@ import { escapee } from './src/escapee.js'
 import { meshLevels, levels } from './src/lod.js'
 
 // Stable IDs preserve links from the first preview.
-export const landmarks = {
-  'map-162-1264': [-4.85, 5.85, 1.3],
-  'map-66-1537': [-6.12, 2.36, 1.4],
-  'scp-3125': [-4.18, 3.96, 1.58],
-  'map-633-3556': [-2.2, -10.65, 4.3],
-  voru: [3.4, -11.45, 3],
-}
+const star = [-9.58, 3.96, 1.58]
 const tau = Math.PI * 2
 const V = T.Vector3
-const star = landmarks['scp-3125']
-
-function shot(node, point, direction, size) {
-  return { node, anchor: point.map((v, i) => v - star[i]), direction, size }
+// Model pivots and camera targets share the same offsets from SCP-3125.
+function shot(node, anchor, direction, size) {
+  return { node, anchor, direction, size }
 }
 
 export const ideas = {
   id: 'scp-3125',
   scale: 1,
   shots: {
-    'scp-3125': shot('Escapee', star, [0.16, 0.04, 1], [2.25, 1.94]),
-    'map-162-1264': shot('OurNoosphere', [-4.89, 5.38, 1.55], [0.61, 0.13, 1], [2.99, 4.89]),
-    'map-66-1537': shot('OtherNoospheres', [-5.93, 2.76, 1.56], [-0.41, 0.05, 1], [3.1, 4.92]),
-    'map-203-1104': shot('Constructs', [-5.09, 6.91, 2.51], [0.22, 0.12, 1], [2.11, 1.85]),
-    'scp-5800': shot('FifthGate', [-6.47, 5.82, 1.58], [-0.18, 0.07, 1], [1.79, 1.61]),
+    'scp-3125': shot('Escapee', [0, 0, 0], [0.16, 0.04, 1], [2.25, 1.94]),
+    'map-162-1264': shot('OurNoosphere', [-0.71, 1.42, -0.03], [0.61, 0.13, 1], [2.99, 4.89]),
+    'map-66-1537': shot('OtherNoospheres', [-1.75, -1.2, -0.02], [-0.41, 0.05, 1], [3.1, 4.92]),
+    'map-203-1104': shot('Constructs', [-0.91, 2.95, 0.93], [0.22, 0.12, 1], [2.11, 1.85]),
+    'scp-5800': shot('FifthGate', [-2.29, 1.86, 0], [-0.18, 0.07, 1], [1.79, 1.61]),
   },
+}
+
+function membrane(id) {
+  return ideas.shots[id].anchor.map((v, i) => star[i] + v)
+}
+
+export const landmarks = {
+  'map-162-1264': membrane('map-162-1264'),
+  'map-66-1537': membrane('map-66-1537'),
+  'scp-3125': star,
+  'map-633-3556': [-2.2, -10.65, 4.3],
+  voru: [3.4, -11.45, 3],
 }
 
 function path(points, radius, rows = 24, columns = 6) {
@@ -316,7 +321,7 @@ function constructs(group) {
 // archive anchor here. Its wing-like voids are gaps in the surrounding sky.
 function silhouette(root) {
   const figure = new T.Group()
-  figure.position.set(-3.92, 5.61, 1.49)
+  figure.position.set(...star).add(new V(0.26, 1.65, -0.09))
   figure.name = 'Horizon'
   const pieces = [
     new T.SphereGeometry(0.072, 12, 8).scale(0.88, 1.51, 0.89).translate(-0.036, 0.42, 0),

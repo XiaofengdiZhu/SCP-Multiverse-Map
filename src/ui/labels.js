@@ -1,4 +1,8 @@
+import { areas } from '../areas.js'
+import { createAreaLabels } from './area-labels.js'
+
 export function createLabels({
+  i18n,
   state,
   hiddenByTree,
   sideCard,
@@ -24,6 +28,17 @@ export function createLabels({
   text,
   white,
 }) {
+  const { drawAreas, areasFading } = createAreaLabels({
+    state,
+    cam,
+    labelOrder,
+    g,
+    i18n,
+    zone,
+    focus,
+    dock,
+    hiddenByTree,
+  })
   function labels() {
     const occluded = (n) => state.rendering && !state.region && hiddenByTree(cam, n)
     const taken = [],
@@ -97,12 +112,16 @@ export function createLabels({
       if (n !== state.selected || state.detailHidden)
         zone(x - 18, y - 18, 36, 36, 'object:' + n.id, () => focus(n))
     }
+    const { crossesArea, count } = drawAreas(blocked, anchors)
     const close = cam.position.distanceTo(controls.target) < 22
+    // Leave room for the four primary point labels even in a crowded overview.
+    const pointBudget = Math.max(4, limit - count) + (close ? 6 : 0)
     const priorities = grouped
       ? [...grouped, ...labelOrder.filter((n) => n.region !== state.selected.region)]
       : labelOrder
     for (const n of local || priorities) {
-      if (!state.density || taken.length >= limit + (close ? 6 : 0)) break
+      if (!state.density || taken.length >= pointBudget) break
+      if (!local && areas[n.id]) continue
       const member = regionFocus && n.region === state.selected.region
       const big = !!local || member || major.includes(n.id)
       if (
@@ -157,15 +176,21 @@ export function createLabels({
       let candidate
       for (const side of [preferred, -preferred]) {
         const a = clamp(x + side * dx - (side < 0 ? w : 0), dock() + 7, state.W - w - 7)
-        let base = y - h / 2 + side * 16
-        if (n.id === 'map-162-1264') base -= state.mobile ? 56 : 32
-        if (n.id === 'map-66-1537' && state.mobile) base += 45
+        const base = y - h / 2 + side * 16
         for (const delta of big ? [0, -34, 34, -68, 68, -102, 102] : [0]) {
           const b = base + delta
           if (b < 70 || b + h > state.H - 70) continue
           const l = Math.min(x, a),
             t = Math.min(y, b)
           if (blocked(l, t, Math.max(x, a + w) - l, Math.max(y, b + h) - t)) continue
+          const join = x + side * 14
+          const mid = b + h / 2
+          if (
+            crossesArea(a, b, w, h) ||
+            crossesArea(Math.min(join, a), mid, Math.max(join, a + w) - Math.min(join, a), 1) ||
+            crossesArea(Math.min(x, join), Math.min(mid, y), 14, Math.abs(mid - y))
+          )
+            continue
           if (taken.some(([u, v, len]) => a < u + len + 6 && a + w > u - 6 && Math.abs(b - v) < 31))
             continue
           if (a < x + 18 && a + w > x - 18 && Math.abs(b + h / 2 - y) < 30) continue
@@ -213,5 +238,5 @@ export function createLabels({
       zone(a - 2, b - 4, w + 4, h + 8, 'object:' + n.id, () => focus(n))
     }
   }
-  return { labels }
+  return { labels, areasFading }
 }

@@ -354,6 +354,7 @@ function frame(t) {
   const fading = detailBar.node && t - detailBar.shown < 1000
   const animating =
     search.needsRedraw() ||
+    ((!state.list || state.wide) && labels.areasFading()) ||
     state.down ||
     flight.moving ||
     fading ||
@@ -440,11 +441,12 @@ const widgets = createControls(shared)
 const pointer = createPointer(shared)
 const ui = { ...shared, ...widgets, ...pointer }
 const keyboard = createKeyboard({ ...ui, step })
+const labels = createLabels({ ...ui, hiddenByTree, core, pos, labelOrder: labelOrder.filter(mapped), major })
 const { draw } = createHud({
   ...ui,
   ...keyboard,
   detailBar,
-  ...createLabels({ ...ui, hiddenByTree, core, pos, labelOrder: labelOrder.filter(mapped), major }),
+  ...labels,
   ...createDirectory(ui),
   ...createDetails({ ...ui, pos, pin, detailBar, barOpacity }),
   ...createHeader(ui),

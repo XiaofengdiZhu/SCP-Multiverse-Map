@@ -43,6 +43,11 @@ export function createI18n(preferred) {
       current = next()
     },
     name: (n) => read(n, 'name'),
+    areaLines(n) {
+      const entry = current.entries[n.id]
+      const source = entry?.name || entry?.areaLines ? entry : fallback.entries[n.id]
+      return source.areaLines ?? [source.name]
+    },
     description: (n) => read(n, 'description'),
     wiki,
   }
