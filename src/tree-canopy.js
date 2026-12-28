@@ -17,10 +17,14 @@ export function canopy(scene, tips, time) {
   geometry.setIndex([0, 1, 2, 0, 2, 3, 1, 4, 2, 2, 4, 5, 2, 5, 3, 3, 5, 6, 4, 7, 5, 5, 7, 6])
   let seed = 713
   const rand = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296
-  const starts = [],
-    ends = []
+  // Keep each LOD as a prefix of both batches. Changing the particle budget
+  // only trims the falling batch, without re-seeding or thinning the branches.
+  const attached = { starts: [], ends: [], counts: [] }
+  const falling = { starts: [], ends: [], counts: [] }
+  const layers = [8, 14, 24]
+  const cutoff = Math.fround(0.966)
   const bounds = new T.Box3()
-  for (let i = 0; i < 24; i++) {
+  for (let i = 0; i < layers.at(-1); i++) {
     for (const twig of tips) {
       const t = (i * 0.618034 + rand() * 0.08) % 1
       const k = (twig.length - 1) * t
@@ -31,12 +35,16 @@ export function canopy(scene, tips, time) {
       dir.multiplyScalar(0.85).add(new T.Vector3(Math.cos(a), rand() - 0.23, Math.sin(a)))
       dir.normalize().multiplyScalar(0.148 + 0.336 * rand())
       bounds.expandByPoint(root)
-      starts.push(root.x, root.y, root.z, rand())
-      ends.push(dir.x, dir.y, dir.z, rand())
+      const phase = rand()
+      const tint = Math.fround(rand())
+      const batch = tint > cutoff ? falling : attached
+      batch.starts.push(root.x, root.y, root.z, phase)
+      batch.ends.push(dir.x, dir.y, dir.z, tint)
+    }
+    if (layers.includes(i + 1)) {
+      for (const batch of [attached, falling]) batch.counts.push(batch.starts.length / 4)
     }
   }
-  geometry.setAttribute('stem', new T.InstancedBufferAttribute(new Float32Array(starts), 4))
-  geometry.setAttribute('blade', new T.InstancedBufferAttribute(new Float32Array(ends), 4))
   // Instanced offsets and wind aren't reflected in the base blade bounds.
   bounds.min.y -= 3.4
   geometry.boundingSphere = bounds.expandByScalar(1.3).getBoundingSphere(new T.Sphere())
@@ -58,7 +66,7 @@ export function canopy(scene, tips, time) {
         float phase=stem.w*6.283185;
         float wind=sin(t*1.2+pos.x*1.35+pos.z+phase*.34);
         float fall=0.,fade=1.;
-        if (blade.w>.966) {
+        if (blade.w>${cutoff}) {
           fall=fract(stem.w+t*(.113+.052*blade.x));
           fade=1.-smoothstep(.52,1.,fall);
           pos+=fall*vec3(.79*sin(t+phase),-3.25,.75*cos(t*.94+phase));
@@ -96,13 +104,23 @@ export function canopy(scene, tips, time) {
         #include <colorspace_fragment>
       }`,
   })
-  const leaves = new T.Mesh(geometry, material)
-  leaves.name = 'Tree canopy'
-  leaves.renderOrder = -3
-  scene.add(leaves)
+  function batchMesh(name, instances, { starts, ends }) {
+    instances.setAttribute('stem', new T.InstancedBufferAttribute(new Float32Array(starts), 4))
+    instances.setAttribute('blade', new T.InstancedBufferAttribute(new Float32Array(ends), 4))
+    const mesh = new T.Mesh(instances, material)
+    mesh.name = name
+    mesh.renderOrder = -3
+    scene.add(mesh)
+    return mesh
+  }
+  const drift = batchMesh('Falling leaves', geometry.clone(), falling)
+  const leaves = batchMesh('Tree canopy', geometry, attached)
+  const fixedCounts = attached.counts
+  const dropCounts = falling.counts
   return (tier, view) => {
-    leaves.visible = view.visibleBox?.(bounds) ?? true
-    geometry.instanceCount = tips.length * [8, 14, 24][tier]
+    leaves.visible = drift.visible = view.visibleBox?.(bounds) ?? true
+    leaves.geometry.instanceCount = fixedCounts[tier]
+    drift.geometry.instanceCount = Math.round(dropCounts[tier] * (view.particleRatio ?? 1))
     size.value = [1.62, 1.27, 1][tier]
   }
 }

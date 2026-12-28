@@ -10,6 +10,15 @@ from playwright.sync_api import sync_playwright
 probe = """
 const king=scene.getObjectByName('Scarlet King')
 const probeCamera=cam.clone()
+window.qualityButton=key=>{
+ const zone=state.zones.find(z=>z.key===key)
+ return zone && [zone.x+zone.w/2,zone.y+zone.h/2]
+}
+window.leafCounts=()=>{
+ grow(1,{...view,pixels:()=>65,visibleBox:()=>true})
+ renderer.render(scene,cam)
+ return ['Tree canopy','Falling leaves'].map(name=>scene.getObjectByName(name).geometry.instanceCount)
+}
 window.frontier=(asset,px,time=1,render=false)=>{
  const root=scene.getObjectByName(asset)
  const id=asset==='worm'?'map-1497-1259':'scp-5005'
@@ -100,5 +109,16 @@ with sync_playwright() as p:
     page.route("**/lamplight.glb", lambda r: r.abort())
     for asset in ["lamplight", "worm"]:
         page.wait_for_function(f"frontier('{asset}',290)[0]===1", timeout=6000)
+    page.wait_for_function("qualityButton('settings')")
+    page.mouse.click(*page.evaluate("qualityButton", "settings"))
+    page.wait_for_function("qualityButton('settings.quality2')")
+    page.mouse.click(*page.evaluate("qualityButton", "settings.quality2"))
+    full_canopy, full_drops = page.evaluate("leafCounts()")
+    assert full_canopy > full_drops > 0
+    for quality, percent in [(0, 28), (1, 70), (2, 100)]:
+        page.mouse.click(*page.evaluate("qualityButton", f"settings.quality{quality}"))
+        fixed, drops = page.evaluate("leafCounts()")
+        assert fixed == full_canopy and drops == int(full_drops * percent / 100 + 0.5)
+        print(quality, "attached", fixed, "falling", drops)
     assert not errors, errors
     browser.close()

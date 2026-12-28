@@ -126,11 +126,9 @@ function applyQuality() {
   ]
   renderer.setPixelRatio(Math.min(scale, 4096 / Math.max(state.W, state.H)))
   renderer.setSize(state.W, state.H, false)
+  view.particleRatio = particlePercent[state.quality] / 100
   for (const geo of particles)
-    geo.setDrawRange(
-      0,
-      Math.round((geo.attributes.position.count * particlePercent[state.quality]) / 100),
-    )
+    geo.setDrawRange(0, Math.round(geo.attributes.position.count * view.particleRatio))
 }
 function resize() {
   flight.reset()

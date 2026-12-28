@@ -103,6 +103,7 @@ test('Tree LOD preserves the trunk seam, twig distribution and deterministic mot
   )
   const trunk = scene.getObjectByName('Tree of Knowledge')
   const leaves = scene.getObjectByName('Tree canopy')
+  const drift = scene.getObjectByName('Falling leaves')
   const counts = []
   for (const pixels of [12, 35, 65, 12]) {
     draw(5, { pixels: () => pixels })
@@ -125,6 +126,15 @@ test('Tree LOD preserves the trunk seam, twig distribution and deterministic mot
     assert.ok(tip < 0.2)
     assert.ok(hellTip > 3.3)
     verify(leaves.geometry)
+    verify(drift.geometry)
+    const fixed = leaves.geometry.instanceCount
+    const drops = drift.geometry.instanceCount
+    assert.ok(drops > 0)
+    for (const particleRatio of [0.28, 0.7, 1]) {
+      draw(5, { pixels: () => pixels, particleRatio })
+      assert.equal(drift.geometry.instanceCount, Math.round(drops * particleRatio))
+      assert.equal(leaves.geometry.instanceCount, fixed)
+    }
     assert.equal(leaves.material.uniforms.t.value, 5)
     counts.push([trunk.geometry.index.count, leaves.geometry.instanceCount])
   }
@@ -139,6 +149,7 @@ test('Tree LOD preserves the trunk seam, twig distribution and deterministic mot
   for (const pixels of [12, 35, 65]) {
     draw(5, { pixels: () => pixels, visibleBox: () => false })
     assert.equal(leaves.visible, false)
+    assert.equal(drift.visible, false)
     assert.ok(
       trunk.geometry.drawRange.count > 0 && trunk.geometry.drawRange.count < trunk.geometry.index.count,
     )
