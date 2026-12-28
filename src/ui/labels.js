@@ -87,6 +87,7 @@ export function createLabels({
           occluded(n)
         )
           continue
+        if (n.shot.narrative && !areas[n.id]) anchors.push([x, y])
         picks.push({ n, x, y, r, depth })
       }
       picks.sort((a, b) => b.depth - a.depth)
@@ -123,10 +124,13 @@ export function createLabels({
       if (!state.density || taken.length >= pointBudget) break
       if (!local && areas[n.id]) continue
       const member = regionFocus && n.region === state.selected.region
+      const inStack =
+        n.shot?.narrative && state.selected?.shot?.narrative && state.selected.shot.overview
       const big = !!local || member || major.includes(n.id)
       if (
         state.selected &&
         !state.detailHidden &&
+        !inStack &&
         (n === state.selected ||
           (!local && !member && pos(n).distanceTo(pos(state.selected)) < 3) ||
           (!big && state.density === 1))
@@ -165,18 +169,20 @@ export function createLabels({
       g.font = '600 ' + size + 'px "Segoe UI", "Microsoft YaHei",sans-serif'
       const w = Math.ceil(measure(s, size, 600)) + 20,
         h = big ? 28 : 24
-      const preferred =
+      const screenSide =
         x <
         (state.W + dock() - ((local || member) && sideCard() && state.infoRect ? state.infoRect.w : 0)) /
           2 +
           2
           ? -1
           : 1
+      // The paired columns read outwards, level with their models.
+      const preferred = inStack ? n.shot.captionSide : screenSide
       const dx = big ? (state.mobile ? 26 : Math.min((state.W - dock()) * 0.103, 138)) : 20
       let candidate
       for (const side of [preferred, -preferred]) {
         const a = clamp(x + side * dx - (side < 0 ? w : 0), dock() + 7, state.W - w - 7)
-        const base = y - h / 2 + side * 16
+        const base = y - h / 2 + (inStack ? 0 : side * 16)
         for (const delta of big ? [0, -34, 34, -68, 68, -102, 102] : [0]) {
           const b = base + delta
           if (b < 70 || b + h > state.H - 70) continue

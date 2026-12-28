@@ -66,11 +66,28 @@ export function tableau(id, p, rod, c) {
       box(ink, x + i * w * 0.1, y - w * 0.59, z + w * 0.24, 0.012, w * 0.16, 0.014)
   }
   switch (id) {
+    case '114-98': {
+      // A gold and glass stud at the intersection of the two gilt rails.
+      p('+box', gold, 0, 0, 0, 0.64, 0.64, 0.14, 0, 0, Math.PI / 4)
+      p('box', ink, 0, 0, 0.08, 0.48, 0.48, 0.12, 0, 0, Math.PI / 4)
+      glow(ice, 0, 0, 0.18, 0.24)
+      break
+    }
+    case '220-242': {
+      // A typewriter with a manuscript in the same violet as SCP-3812.
+      box(ink, 0, -0.19, 0, 0.82, 0.25, 0.56)
+      box(0x58436e, 0, -0.04, -0.16, 0.86, 0.21, 0.26)
+      p('+box', 0xd5b3ff, 0, 0.23, -0.16, 0.52, 0.47, 0.028, -0.18)
+      for (let i = 0; i < 4; i++)
+        box(ink, -0.02, 0.39 - i * 0.066, -0.11 + i * 0.012, i === 3 ? 0.21 : 0.37, 0.018, 0.012)
+      rod(gold, [-0.46, 0.065, -0.06], [0.46, 0.065, -0.06], 0.062, true)
+      for (let row = 0; row < 3; row++)
+        for (let col = -3; col <= 3; col++)
+          p('+tube', silver, col * 0.096, -0.073 + row * 0.03, 0.21 - row * 0.086, 0.064, 0.044, 0.064)
+      box(gold, 0, -0.12, 0.29, 0.43, 0.035, 0.06)
+      break
+    }
     case '3812': {
-      for (let i = -1; i <= 1; i++) {
-        p('+ring', 0xc29aff, 0, i * 0.31, 0, 0.89, 0.89, 0.89, 1.45, 0, 0, 1)
-        for (let j = 0; j < 5; j++) box(0x61398b, (j - 2) * 0.14, i * 0.31, -0.18, 0.126, 0.015, 0.26)
-      }
       const violet = 0xd66dff
       glow(violet, 0, 0.207, 0, 0.122)
       p('+rock', violet, 0, 0.06, 0, 0.165, 0.25, 0.12, 0, 0, -0.17)
@@ -81,6 +98,14 @@ export function tableau(id, p, rod, c) {
       rod(violet, [0, 0, 0], [0.033, -0.36, 0], 0.061, true)
       rod(violet, [0, 0, 0], [-0.145, -0.14, 0.03], 0.069, true)
       rod(violet, [-0.145, -0.14, 0.03], [-0.11, -0.25, 0.03], 0.041, true)
+      break
+    }
+    case '184-274': {
+      glow(ice, 0, 0, 0, 0.24)
+      for (let i = 0; i < 3; i++) {
+        ring(i === 1 ? gold : ice, 0, 0, 0, 0.84, 0.95, 0, (i * Math.PI) / 3)
+        glow(gold, Math.cos((i * tau) / 3) * 0.42, Math.sin((i * tau) / 3) * 0.42, 0, 0.09)
+      }
       break
     }
     case '423':

@@ -124,22 +124,8 @@ const lift = {
   'map-1393-272': 0.46,
   'map-1569-391': 0.3,
 }
-const narratives = new Set([
-  'map-150-106',
-  'map-161-207',
-  'map-165-300',
-  'scp-3812',
-  'scp-5500',
-  'scp-423',
-  'scp-3143',
-  'scp-4028',
-  'scp-2747',
-])
-
 export function crownDepth(n) {
   const { x, y, scale, id } = n
-  // Separate diagrams in the top left, beyond the reach of the western limb.
-  if (narratives.has(id)) return -2.65 + (y - 12) * 0.45
   if (id === 'map-389-365') return -2.1
   if (id === 'map-938-759') return -2.58
   let gap = Infinity,

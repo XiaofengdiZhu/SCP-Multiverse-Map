@@ -1,3 +1,4 @@
+import { narrativeMarks, narrativePlanes } from './narratives.js'
 import { areas } from '../areas.js'
 import { lowerMarks } from '../lower-roots.js'
 import { crownDepth } from '../crown.js'
@@ -27,15 +28,7 @@ const placements = {
   'map-1497-1259': [5.03, 5.32, null, 1.39],
   'map-1569-391': [5.43, 11.85, null, 0.88],
   'map-1122-1433': [1.92, 4.39, null, 0.5],
-  'map-150-106': [-5.01, 14.19, null, 0.49],
-  'scp-3812': [-5.01, 13.56, null, 0.88],
-  'map-161-207': [-5.01, 12.98, null, 0.4],
-  'scp-5500': [-5.51, 12.88, null, 0.42],
-  'map-165-300': [-5.01, 12.55, null, 0.37],
-  'scp-423': [-5.31, 12.2, null, 0.31],
-  'scp-3143': [-4.71, 12.2, null, 0.31],
-  'scp-4028': [-5.31, 11.86, null, 0.31],
-  'scp-2747': [-4.71, 11.86, null, 0.31],
+  ...narrativeMarks,
 }
 const suspended = new Set([
   '606-2354',
@@ -97,8 +90,16 @@ export function arrange(rows) {
       shot: {
         node: n.id,
         overview: areas[n.id]?.overview,
+        narrative: !!narrativeMarks[n.id],
+        captionSide: ['scp-423', 'scp-4028', 'scp-5500'].includes(n.id) ? -1 : 1,
         size: [1.51, 1.46],
-        direction: n.id === 'scp-4525' ? [0.95, -0.14, 1] : [0.14, 0.22, 1],
+        direction: narrativeMarks[n.id]
+          ? n.id === 'map-220-242'
+            ? [0.34, 0.34, 1]
+            : [0, 0.06, 1]
+          : n.id === 'scp-4525'
+            ? [0.95, -0.14, 1]
+            : [0.14, 0.22, 1],
       },
     })
     spots.push(n)
@@ -131,6 +132,7 @@ export function arrange(rows) {
 
 export function worlds(scene, rows) {
   arrange(rows)
+  narrativePlanes(scene)
   const kit = workshop(scene),
     planets = []
   for (const n of rows) {

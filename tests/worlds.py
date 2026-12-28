@@ -28,6 +28,14 @@ window.areaHome=(lang,density,id)=>{
     return [n.id,zones.length,z&&[z.x+z.w/2,z.y+z.h/2]]
   })
 }
+window.stackTargets=()=>{
+  show('map-161-207',false)
+  draw()
+  return ['map-114-98','map-150-106','map-220-242'].map(id=>{
+    const z=state.zones.filter(z=>z.key==='object:'+id).at(-1)
+    return [id,z&&[z.x+z.w/2,z.y+z.h/2]]
+  })
+}
 window.areaFocused=id=>{
   updateCamera(performance.now()+1000,0)
   cam.updateMatrixWorld()
@@ -170,10 +178,11 @@ with sync_playwright() as pw:
 
         # Ignore the physical object hit zones that remain when names are off.
         off = labels(0)
-        assert len(off) >= 19 and "map-655-1946" not in off
+        assert len(off) >= 24 and "map-655-1946" not in off
         visible = {key for key, (count, _) in labels(1).items() if count > off[key][0]}
         assert {"map-317-2642", "map-286-2675", "map-1012-1049", "map-1556-2678"} <= visible
         if w >= 1000:
+            assert {"map-114-98", "map-150-106", "map-161-207", "map-184-274", "map-165-300"} <= visible
             assert {"alagadda", "corbenic", "mainline", "voru", "map-640-657"} <= visible
         for key in off:
             if key not in visible and w < 1000:
@@ -187,6 +196,15 @@ with sync_playwright() as pw:
             else:
                 page.touchscreen.tap(*xy)
             assert page.evaluate("areaFocused", key), (w, key)
+        if h >= 700:
+            for key, xy in page.evaluate("stackTargets()"):
+                page.evaluate("stackTargets()")
+                assert xy, (w, key)
+                if w >= 1000:
+                    page.mouse.click(*xy)
+                else:
+                    page.touchscreen.tap(*xy)
+                assert page.evaluate("areaFocused", key), (w, key)
         print(w, lang, "area clicks OK")
     assert not errors, errors
     browser.close()

@@ -1083,8 +1083,16 @@ export default {
       'A future civilisation calculates that the black hole can destroy intelligible information about itself in seconds. One forecast describes a white hole replacing it and returning forgotten memories to every mind that once held them.',
     slug: 'scp-3493',
   },
+  'map-114-98': {
+    name: 'US',
+    description:
+      'The people on this side of the page. To us, the Foundation exists in stories. To someone living inside one of those stories, a few words we change could rewrite a lifetime.',
+    slug: 'scp-3812',
+    related: true,
+  },
   'map-150-106': {
     name: 'Readers and Authors',
+    areaLines: ['Readers', 'and Authors'],
     description:
       'Under the Scranton hypothesis, an author can create a world whose inhabitants experience the author’s fiction as their own reality.',
     slug: 'scp-3812',
@@ -1094,6 +1102,20 @@ export default {
     description:
       'An author can also be a character in a higher narrative. A single revision can change the history of a world below.',
     slug: 'scp-3812',
+  },
+  'map-220-242': {
+    name: "3812's Author",
+    aliases: "Ben|SCP-3812's Author|3812’s Author",
+    description:
+      'During a conversation with itself, SCP-3812 names Ben as the one responsible for its torment. One voice wants revenge. The other begins to question how much power a creator still has over a character who can rise beyond the story.',
+    slug: 'scp-3812',
+  },
+  'map-184-274': {
+    name: 'The SCP Multiverses',
+    description:
+      'The Foundation has many histories. A world that ends in one account can survive in another, and the same designation can belong to very different anomalies. Together these realities form the multiverses of the SCP stories.',
+    slug: 'scp-3812',
+    related: true,
   },
   'map-165-300': {
     name: 'Lower Narratives',

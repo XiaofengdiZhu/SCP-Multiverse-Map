@@ -1,6 +1,9 @@
+import { narrativeAreas } from './worlds/narratives.js'
+
 // Each quadratic baseline is relative to its existing catalogue anchor.
 // Camera dimensions are in world units, independent of the miniature's scale.
 export const areas = {
+  ...narrativeAreas,
   'map-317-2642': {
     curve: [
       [-4.1, -0.8, -0.4],

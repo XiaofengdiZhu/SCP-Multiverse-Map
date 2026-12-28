@@ -4,11 +4,30 @@ import { characters } from './text.js'
 
 const { clamp, smoothstep } = MathUtils
 const styles = {
+  folio: {
+    font: '600 32px "Segoe UI", sans-serif',
+    color: '#ffe8bb',
+    glow: '#c69465',
+    scale: 0.93,
+    spacing: 0.09,
+  },
   dream: { font: 'italic 500 32px Georgia, serif', color: '#e4d4ff', glow: '#a974ff', spacing: 0.24 },
-  sea: { font: 'bold 32px Georgia, serif', color: '#dedaff', glow: '#9274fa', spacing: 0.34 },
+  sea: {
+    font: 'bold 32px Georgia, serif',
+    color: '#dedaff',
+    glow: '#9274fa',
+    scale: 1.25,
+    spacing: 0.34,
+  },
   gold: { font: '600 32px Georgia, serif', color: '#ffe0a1', glow: '#fe9942', spacing: 0.17 },
   grove: { font: '500 32px Georgia, serif', color: '#c1f6dd', glow: '#50dcaa', spacing: 0.17 },
-  mind: { font: '600 32px "Segoe UI", sans-serif', color: '#9eeff8', glow: '#41b3ff', spacing: 0.13 },
+  mind: {
+    font: '600 32px "Segoe UI", sans-serif',
+    color: '#9eeff8',
+    glow: '#41b3ff',
+    scale: 0.87,
+    spacing: 0.13,
+  },
   mist: {
     font: '500 32px Georgia, "Songti SC", SimSun, serif',
     color: '#e9f4ff',
@@ -38,15 +57,17 @@ export function createAreaLabels({ state, cam, labelOrder, g, i18n, zone, focus,
   const byId = new Map(labelOrder.map((n) => [n.id, n]))
   const paired = new Map()
   for (const [id, config] of Object.entries(areas)) {
-    if (config.below && byId.has(id)) paired.set(config.below, byId.get(id))
+    const first = config.below ?? config.beside
+    if (first && byId.has(id)) paired.set(first, byId.get(id))
   }
   const regions = Object.keys(areas)
-    .filter((id) => !areas[id].below)
+    .filter((id) => !areas[id].below && !areas[id].beside)
     .map((id) => byId.get(id))
     .filter(Boolean)
     .map((n) => {
       const { curve, style, detail, overview } = areas[n.id]
-      const span = overview?.size[0] ?? (n.shot ? Math.max(...n.shot.size) * n.scale : 7)
+      const span =
+        areas[n.id].fadeSpan ?? overview?.size[0] ?? (n.shot ? Math.max(...n.shot.size) * n.scale : 7)
       const points = curve.map((offset) => new Vector3().copy(n).add(new Vector3(...offset)))
       const samples = new QuadraticBezierCurve3(...points).getPoints(6)
       return {
@@ -87,7 +108,7 @@ export function createAreaLabels({ state, cam, labelOrder, g, i18n, zone, focus,
     const focal = state.H * cam.projectionMatrix.elements[5] * 0.5
     for (const entry of regions) {
       const { n, style: theme, samples, projected } = entry
-      if (state.selected === n && !state.detailHidden) continue
+      if (state.selected === n && !state.detailHidden && !areas[n.id].keepSelected) continue
       const style = styles[theme]
       const distance = cam.position.distanceTo(n)
       const px = focal / distance
@@ -132,33 +153,45 @@ export function createAreaLabels({ state, cam, labelOrder, g, i18n, zone, focus,
       const second = entry.second
       const pair =
         second &&
-        (state.selected !== second || state.detailHidden) &&
+        (state.selected !== second || state.detailHidden || areas[second.id].keepSelected) &&
         (!state.rendering || !hiddenByTree(cam, second))
-      const lines = i18n.areaLines(n).map((text) => ({ text, owner: n }))
-      if (pair) lines.push({ text: i18n.name(second), owner: second })
-      const scale = entry.detail ? 0.8 : theme === 'sea' ? 1.25 : theme === 'mind' ? 0.87 : 1
-      const size = clamp((10 + px * 0.23) * scale, compact ? 11 : 13, compact ? 18 : 28)
+      const beside = pair && areas[second.id].beside
+      const rows = (owner) => i18n.areaLines(owner).map((text) => ({ text, owner }))
+      const lines = rows(n)
+      if (pair) lines.push(...rows(second))
+      const scale = entry.detail ? 0.8 : (style.scale ?? 1)
+      const size = clamp(
+        (10 + px * 0.23) * scale,
+        compact || theme === 'folio' ? 11 : 13,
+        compact ? 18 : 28,
+      )
       const glyphs = []
       g.save()
-      let firstWidth
+      let firstWidth,
+        secondWidth = 0
       for (const [j, { text, owner }] of lines.entries()) {
         const key = 'object:' + owner.id
-        const hot = state.hover === key
+        const hot = state.hover === key || state.selected === owner
         const onClick = () => focus(owner)
         const letters = layout(text, style)
         const smaller = theme === 'branch' && j > 0
         const longCity = theme === 'gold' && letters.length >= 8
-        const em =
+        const baseEm =
           size *
+          (areas[owner.id].emphasis ?? 1) *
           (smaller ? 0.74 : 1) *
           (theme === 'branch' || longCity ? 0.91 : letters.length > 10 ? 0.84 : 1)
-        const tracking = style.spacing + (letters.length <= 4 ? 0.26 : 0)
+        const tracking = style.spacing + (theme !== 'folio' && letters.length <= 4 ? 0.26 : 0)
         const width = letters.reduce((sum, l) => sum + l.width + tracking, 0) - tracking
+        const spanLimit = beside ? (j ? 3.75 : 1.9) : lines.length > 1 ? 3.65 : 5.3
+        const em = theme === 'folio' ? Math.min(baseEm, Math.max(9, (px * spanLimit) / width)) : baseEm
         const w = width * em
         if (!j) firstWidth = w
-        const span = pair ? firstWidth : w
+        if (beside && j) secondWidth = Math.max(secondWidth, w)
+        const span = pair && !beside ? firstWidth : w
         const bow = clamp(bend, -span * 0.125, span * 0.125)
-        const offset = (j - (lines.length - 1) / 2) * size * (pair ? 1.32 : 1.06)
+        const row = beside ? (j ? j - lines.length / 2 : 0) : j - (lines.length - 1) / 2
+        const offset = row * size * (pair && !beside ? 1.32 : 1.06)
         let cursor = -w / 2
         for (const { ch, width: advance } of letters) {
           const t = cursor + advance * em * 0.5
@@ -176,6 +209,13 @@ export function createAreaLabels({ state, cam, labelOrder, g, i18n, zone, focus,
           cursor += (advance + tracking) * em
         }
       }
+      if (beside) {
+        // Keep the gap proportional to the type, even as the camera approaches.
+        const gap = size * 0.62
+        for (const p of glyphs) {
+          p.x += p.key === 'object:' + n.id ? -(secondWidth + gap) / 2 : (firstWidth + gap) / 2
+        }
+      }
       g.restore()
       const pad = size * 0.65 + 3
       const x0 = Math.min(...glyphs.map((p) => p.x)) - pad,
@@ -185,7 +225,8 @@ export function createAreaLabels({ state, cam, labelOrder, g, i18n, zone, focus,
       if (w > state.W - left - 7 || h > state.H - 141) continue
       // Slide along the projected normal before giving up the area.
       // Keep the empty corners of angled and curved names free for other labels.
-      const shifts = [0, -1, 1, -2, 2, -3, 3, -4, 4]
+      // A title crossing a partition would name the wrong layer.
+      const shifts = theme === 'folio' ? [0] : [0, -1, 1, -2, 2, -3, 3, -4, 4]
       let placed = false,
         ox,
         oy
@@ -194,6 +235,7 @@ export function createAreaLabels({ state, cam, labelOrder, g, i18n, zone, focus,
         // When the left edge pushes the name over the city, place it above the towers.
         const above = areas[n.id].compactAbove && ox - m.x > size
         oy = clamp(m.y + u * shift * size, 64 - y0, state.H - 77 - h - y0)
+        if (theme === 'folio' && Math.abs(oy - m.y) > size * 0.4) continue
         if (above && shift > -3) continue
         if (
           Math.abs(oy - m.y) > size * 3.2 ||
@@ -227,7 +269,7 @@ export function createAreaLabels({ state, cam, labelOrder, g, i18n, zone, focus,
         g.globalAlpha = entry.alpha * (hot ? 1 : 0.89)
         const cx = ox + p.x,
           cy = oy + p.y
-        const pad = p.em * 0.62 + 3
+        const pad = theme === 'folio' ? p.em * 0.52 + 1 : p.em * 0.62 + 3
         bounds.push({ x: cx - pad, y: cy - pad, w: 2 * pad, h: 2 * pad })
         g.save()
         g.translate(cx, cy)
@@ -239,7 +281,7 @@ export function createAreaLabels({ state, cam, labelOrder, g, i18n, zone, focus,
         g.fillText(p.ch, 0, 0)
         g.restore()
         if (entry.alpha > 0.35 && entry.exposed) {
-          const r = pair ? size * 0.65 : Math.max(state.mobile ? 12 : 9, p.em * 0.63)
+          const r = pair ? p.em * 0.65 : Math.max(state.mobile ? 12 : 9, p.em * 0.63)
           zone(cx - r, cy - r, r * 2, r * 2, key, onClick)
         }
       }

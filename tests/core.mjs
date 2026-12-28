@@ -24,10 +24,12 @@ test('UI language keys and placeholders match the fallback', () => {
 test('locale matching, independent article fields and links', () => {
   const n = { id: 'tree' }
   const en = createI18n('en')
-  const missingName = { id: 'map-150-106' }
+  const missingName = { id: 'map-1556-2678' }
   for (const preferred of ['zh', 'zh-HK', 'zh-CN']) {
     const lang = createI18n(preferred)
     assert.equal(lang.name(n), '世界树')
+    assert.deepEqual(lang.areaLines({ id: 'map-150-106' }), ['读者与作者'])
+    assert.equal(lang.name({ id: 'map-114-98' }), '我们')
     assert.equal(lang.name(missingName), en.name(missingName))
     assert.notEqual(lang.description(missingName), en.description(missingName))
     assert.equal(lang.wiki(n).url, 'https://scp-wiki-cn.wikidot.com/dust-and-blood')
@@ -57,7 +59,11 @@ test('localized entries use stable node IDs and do not mutate map data', () => {
   for (const order of [ordered, labelOrder]) assert.deepEqual(new Set(order.map((n) => n.id)), ids)
 })
 test('every selectable object has a readable card and a wiki destination in every locale', () => {
-  const hosts = new Set(['scp-wiki.wikidot.com', 'scp-wiki-cn.wikidot.com', 'wanderers-library.wikidot.com'])
+  const hosts = new Set([
+    'scp-wiki.wikidot.com',
+    'scp-wiki-cn.wikidot.com',
+    'wanderers-library.wikidot.com',
+  ])
   for (const { id } of locales) {
     const lang = createI18n(id)
     for (const n of nodes) {

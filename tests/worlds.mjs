@@ -26,6 +26,36 @@ test('Area names stay upright as the baseline turns edge-on and reverses', () =>
   assert.equal(Math.abs(baseline(a, m, { x: 0, y: 0 }).angle), 0)
 })
 
+test('Five narrative titles share one shot with SCP-3812 between the upper partitions', () => {
+  const { rows, scene } = build()
+  const find = (id) => rows.find((n) => n.id === id)
+  const planes = scene.getObjectByName('Narrative partitions').geometry.attributes.position
+  const heights = [...new Set(Array.from({ length: planes.count }, (_, i) => planes.getY(i)))].sort(
+    (a, b) => b - a,
+  )
+  assert.equal(heights.length, 4)
+  const titles = ['map-150-106', 'map-161-207', 'map-184-274', 'map-165-300'].map(find)
+  const us = find('map-114-98')
+  const author = find('map-220-242')
+  assert.equal(find('scp-3812').x, (find('scp-5500').x + author.x) / 2)
+  assert.equal(author.y, find('scp-5500').y)
+  assert.ok(author.x > find('scp-5500').x)
+  const left = find('scp-423'),
+    right = find('scp-3143')
+  assert.ok(left.x < right.x && left.y === right.y && left.y < titles[3].y)
+  for (const [top, bottom] of [
+    [left, find('scp-4028')],
+    [right, find('scp-2747')],
+  ]) {
+    assert.ok(top.x === bottom.x && top.y > bottom.y)
+  }
+  assert.ok(find('scp-5500').y < titles[1].y && find('scp-5500').y > heights[2])
+  const target = (n) => new Vector3().copy(n).add(new Vector3(...n.shot.overview.offset))
+  for (const n of [us, ...titles]) assert.ok(target(n).distanceTo(target(titles[0])) < 1e-6)
+  const rowsY = [titles[0].y, find('scp-3812').y, ...titles.slice(1).map((n) => n.y)]
+  heights.forEach((y, i) => assert.ok(rowsY[i] > y && y > rowsY[i + 1]))
+})
+
 test('Area lines match their catalogue language and overview shots preserve model sizes', () => {
   const { rows } = build()
   const zh = createI18n('zh-CN')
