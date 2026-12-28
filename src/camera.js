@@ -4,8 +4,8 @@ export function createCameraController({ state, cam, controls, flight, pos, majo
   const { dock, sideCard } = dimensions
   const V = T.Vector3,
     clamp = T.MathUtils.clamp
-  const home = () => new V(0, 0, Math.max(37, 18.5 / cam.aspect))
-  const target = () => (state.mobile ? new V(0, -0.3, 0) : new V(0, 0.15, 0))
+  const home = () => new V(0, 2.8, Math.max(45, 21 / cam.aspect))
+  const target = () => new V(0, 2.8, 0)
   function layout() {
     state.desiredShift =
       (dock() -

@@ -22,6 +22,9 @@ export function lodView() {
     visible(center, radius) {
       return frustum.intersectsSphere(sphere.set(center, radius))
     },
+    visibleBox(bounds) {
+      return frustum.intersectsBox(bounds)
+    },
     pixels(center, size = 1) {
       const z = -depth.copy(center).applyMatrix4(camera.matrixWorldInverse).z
       return (focal * size) / Math.max(camera.near, z)

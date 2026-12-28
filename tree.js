@@ -2,6 +2,7 @@ import { lowerRoots, nevermeant } from './src/lower-roots.js'
 import { createTreeOcclusion } from './src/tree-occlusion.js'
 import { stem, boughs, centerline, radiusAt } from './src/crown.js'
 import { grid, meshLevels, levels } from './src/lod.js'
+import { extendCanopy } from './src/tree-crown-growth.js'
 import { canopy } from './src/tree-canopy.js'
 import * as THREE from './vendor/three.module.js';
 
@@ -69,7 +70,16 @@ export function tree(scene, king, courtOrigin) {
   }
   limb([tip(.56,-.67,.37,.146),tip(.33,-.41,.86,.126),tip(.05,-.22,1.21,.105),
     tip(.012,-.079,1.38,.099),tip(0,.004,1.39,.031)],28,14,1)
-  limb([[0,1.31,.42,.42],[-1.02,1.57,.94,.23],[-2.29,1.15,1.11,.11],[-2.54,.48,1.21,.01]],32,18);
+  // SCP-1762: retain a living collar, then arch over the Library and
+  // taper into a dry hook behind the paper dragons. No spores on dead wood.
+  const dryStart = verts.length / 3
+  limb([
+    [0,1.31,.42,.42],[-.94,1.54,.9,.235],[-1.37,1.65,.97,.195],
+    [-1.68,1.62,1.01,.168],[-1.82,1.64,1.02,.16],[-2.05,1.47,1.08,.14],
+    [-2.17,1.27,1.12,.11],[-2.21,1.05,1.14,.091],[-2.39,.88,1.15,.067],
+    [-2.61,.63,1.18,.047],[-2.57,.38,1.14,.032],[-2.61,.16,1.12,.004]
+  ],60,20,1)
+  const dryEnd = verts.length / 3
 
   // Free-growing lateral shoots and a field of luminous spores near the tips.
   function shoot(start, direction, len, width, depth, root=false) {
@@ -190,10 +200,31 @@ export function tree(scene, king, courtOrigin) {
   limb([[.61,-.21,.15,.32],[1.28,-.041,.43,.26],[1.84,.14,.71,.213],
     [2.45,.474,1.04,.155],[2.99,.585,1.25,.096],[3.35,.626,1.32,.005]],32,18,1)
   lowerRoots(limb)
+  // Append the snapped twigs after the existing shoots to preserve their seed.
+  const snagStart = verts.length / 3
+  const savedSeed = seed
+  for (const spur of [
+    [[-1.78,1.61,1.04,.061],[-1.87,1.79,1.09,.039],[-2.02,1.87,1.13,.023],[-2.06,1.97,1.12,.004]],
+    [[-1.87,1.79,1.09,.026],[-1.88,1.89,1.07,.015],[-1.85,1.94,1.05,.002]],
+    [[-2.04,1.45,1.1,.048],[-1.98,1.36,1.22,.032],[-2.02,1.28,1.26,.018],[-2,1.21,1.28,.006]],
+    [[-2.16,1.29,1.14,.046],[-2.31,1.44,1.08,.034],[-2.48,1.5,1.04,.016],[-2.56,1.58,1.05,.003]],
+    [[-2.39,.88,1.14,.043],[-2.48,.8,1.09,.024],[-2.58,.74,1.05,.014],[-2.72,.69,1.04,.003]],
+    [[-2.59,.48,1.15,.025],[-2.51,.38,1.19,.013],[-2.49,.27,1.19,.002]]
+  ]) limb(spur,9,6,1)
+  seed = savedSeed
   const paleStart = verts.length / 3
   nevermeant(limb)
+  const paleEnd = verts.length / 3
+  const outerIndex = index.length
+  extendCanopy(limb, tips, point, rand)
+  const outerBounds = new THREE.Box3()
+  const sample = new V()
+  for (let i = paleEnd * 3; i < verts.length; i += 3)
+    outerBounds.expandByPoint(sample.fromArray(verts, i))
   const geo = new THREE.BufferGeometry();
-  const pale = new Uint8Array(verts.length / 3).fill(1, paleStart)
+  const pale = new Uint8Array(verts.length / 3).fill(1, paleStart, paleEnd)
+  const dry = new Uint8Array(verts.length / 3).fill(1,dryStart,dryEnd).fill(1,snagStart,paleStart)
+  geo.setAttribute('withered', new THREE.BufferAttribute(dry, 1));
   geo.setAttribute('pale', new THREE.BufferAttribute(pale, 1));
   geo.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));
   geo.setAttribute('uv',new THREE.Float32BufferAttribute(uvs,2));
@@ -225,7 +256,8 @@ export function tree(scene, king, courtOrigin) {
   const bark = new THREE.ShaderMaterial({
     uniforms:{t:time,origin},transparent:true,
     vertexShader:`
-      attribute float pale;
+      attribute float pale, withered;
+      varying float dry;
       varying vec2 f;
       varying vec3 N,V;
       varying float h, distanceToKing, ivory;
@@ -233,12 +265,14 @@ export function tree(scene, king, courtOrigin) {
       void main(){
         distanceToKing=reach(position);
         vec4 p=modelViewMatrix*vec4(position,1.);
+        dry=withered*smoothstep(.82,1.68,-position.x);
         ivory=pale*smoothstep(1.6,3.4,-position.x);
         f=uv;N=normalMatrix*normal; V=-p.xyz;h=position.y;
         gl_Position=projectionMatrix*p;
       }`,
     fragmentShader:`
       uniform float t;
+      varying float dry;
       varying vec2 f;
       varying vec3 N,V;
       varying float h, distanceToKing, ivory;
@@ -282,7 +316,24 @@ export function tree(scene, king, courtOrigin) {
         charred+=vec3(.74,.067,.019)*pow(ribs,26.)*pow(g,5.)*current;
         vec3 pearl=vec3(.34,.44,.57)*(.36+.64*light+.23*ribs-.23*hollow);
         pearl+=vec3(.76,.94,1.)*(rim*.76+strands*(.32+.36*pulse)+.24*vein);
-        gl_FragColor=vec4(mix(mix(rgb,charred,red),pearl,ivory),.75+.15*rim+.07*red-.1*hollow);
+        vec3 barkColor=mix(mix(rgb,charred,red),pearl,ivory);
+        float opacity=.75+.15*rim+.07*red-.1*hollow;
+        if(dry>0.){
+          float bleached=smoothstep(.54,1.65,h);
+          float rough=sin(7.*x+18.*y)*sin(12.*x-36.*y)*sin(5.*x+63.*y);
+          float fracture=grain+.17*rough+.09*sin(24.*y+3.*x);
+          float cracks=pow(.5+.5*cos(2.*fracture),14.)*midDetail;
+          float fibres=.21+.44*light+.16*ribs+.14*strands+.13*rough*midDetail;
+          fibres+=nearDetail*(.14*fine+.095*sin(17.*grain+18.*y+1.4*rough));
+          vec3 wood=mix(vec3(.049,.024,.018),vec3(.39,.315,.265),bleached);
+          wood*=fibres*(1.-.85*cracks)*(.93-.8*hollow-.36*vein);
+          wood+=vec3(.09,.065,.036)*pow(.5+.5*sin(2.*fracture),9.)*midDetail;
+          wood+=vec3(.21,.16,.12)*rim*(.3+.7*bleached);
+          float decay=smoothstep(.02,.97,dry+.12*(g-.5));
+          barkColor=mix(barkColor,wood,decay);
+          opacity=mix(opacity,1.,decay);
+        }
+        gl_FragColor=vec4(barkColor,opacity);
         #include <colorspace_fragment>
       }`
   });
@@ -320,16 +371,25 @@ export function tree(scene, king, courtOrigin) {
   const stars=new THREE.Points(swarm,material);
   stars.renderOrder=-3;
   scene.add(stars);
+  // Outer wood is one contiguous suffix at each LOD. Skip it below the
+  // crown without splitting the bark into additional draw calls.
+  const trunkCounts = []
   const wood = meshLevels(geo,(indices,step)=>{
-    for(const [start,rows,sides] of strips) grid(indices,start,rows,sides,step)
+    for(const [start,rows,sides] of strips) {
+      if (start === paleEnd) trunkCounts.push(indices.length)
+      grid(indices,start,rows,sides,step)
+    }
   })
+  trunkCounts.push(outerIndex)
   const detail = levels(25,52)
   mesh.name = 'Tree of Knowledge'
   function grow(seconds,view) {
     time.value=seconds
     const tier=detail(view.pixels(mesh.position))
     mesh.geometry=wood[tier]
-    leafDetail(tier)
+    const outerVisible = view.visibleBox?.(outerBounds) ?? true
+    mesh.geometry.setDrawRange(0, outerVisible ? Infinity : trunkCounts[tier])
+    leafDetail(tier, view)
   }
   return { grow, hiddenByTree: createTreeOcclusion(geo, strips) }
 }

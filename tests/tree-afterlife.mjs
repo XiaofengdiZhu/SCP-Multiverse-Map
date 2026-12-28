@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { Scene, Vector3 } from '../vendor/three.module.js'
+import { Box3, Scene, Vector3 } from '../vendor/three.module.js'
 import { placeAtlas } from '../src/placements.js'
 import { lowerMarks } from '../src/lower-roots.js'
 import { arrange } from '../src/worlds/index.js'
@@ -107,6 +107,15 @@ test('Tree LOD preserves the trunk seam, twig distribution and deterministic mot
   for (const pixels of [12, 35, 65, 12]) {
     draw(5, { pixels: () => pixels })
     verify(trunk.geometry)
+    const { withered, position, pale } = trunk.geometry.attributes
+    let tip = Infinity
+    for (const i of trunk.geometry.index.array) {
+      if (!withered.getX(i)) continue
+      assert.equal(pale.getX(i), 0)
+      assert.ok(position.getX(i) < 0.5 && position.getY(i) < 2.1)
+      tip = Math.min(tip, position.getY(i))
+    }
+    assert.ok(tip < 0.2)
     verify(leaves.geometry)
     assert.equal(leaves.material.uniforms.t.value, 5)
     counts.push([trunk.geometry.index.count, leaves.geometry.instanceCount])
@@ -116,6 +125,19 @@ test('Tree LOD preserves the trunk seam, twig distribution and deterministic mot
     assert.ok(counts[0][key] < counts[1][key] && counts[1][key] < counts[2][key])
   }
   assert.equal(counts[2][1], leaves.geometry.attributes.stem.count)
+  const stems = leaves.geometry.attributes.stem
+  const extent = new Box3().setFromBufferAttribute(stems).getSize(new Vector3())
+  assert.ok(extent.x > 26 && extent.z > 17)
+  for (const pixels of [12, 35, 65]) {
+    draw(5, { pixels: () => pixels, visibleBox: () => false })
+    assert.equal(leaves.visible, false)
+    assert.ok(
+      trunk.geometry.drawRange.count > 0 && trunk.geometry.drawRange.count < trunk.geometry.index.count,
+    )
+    draw(5, { pixels: () => pixels, visibleBox: () => true })
+    assert.equal(leaves.visible, true)
+    assert.equal(trunk.geometry.drawRange.count, Infinity)
+  }
   for (const key of ['position', 'normal']) {
     const attribute = trunk.geometry.attributes[key]
     for (let i = 0; i <= 164; i++) {

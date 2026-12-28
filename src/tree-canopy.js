@@ -29,7 +29,7 @@ export function canopy(scene, tips, time) {
       const a = i * 2.4 + root.x * 3 + rand() * 0.77
       const dir = twig[j + 1].c.clone().sub(twig[j].c).normalize()
       dir.multiplyScalar(0.85).add(new T.Vector3(Math.cos(a), rand() - 0.23, Math.sin(a)))
-      dir.normalize().multiplyScalar(0.125 + 0.28 * rand())
+      dir.normalize().multiplyScalar(0.148 + 0.336 * rand())
       bounds.expandByPoint(root)
       starts.push(root.x, root.y, root.z, rand())
       ends.push(dir.x, dir.y, dir.z, rand())
@@ -72,11 +72,16 @@ export function canopy(scene, tips, time) {
         pos+=len*(f.x*right*.215+f.y*axis+fold*(position.z+wind*f.y*f.y*.33));
         float light=.5+.5*dot(fold,normalize(vec3(-.45,.74,.35)));
         float wave=.5+.5*sin(t*.81-pos.y*1.45+pos.z*.75+stem.w*2.);
-        vec3 indigo=vec3(.022,.095,.36);
-        vec3 ice=vec3(.31,.88,1.);
-        vec3 tint=mix(indigo,ice,.08+.84*light*light*wave);
-        tint+=vec3(.035,.13,.22)*blade.w;
-        color=vec4(tint,(.53+.26*wave)*fade);
+        // Light travels along each spray, with deep blue shade below and
+        // turquoise highlights along the windward edges of the crown.
+        float sky=smoothstep(8.,19.,stem.y);
+        float pulse=.5+.5*sin(pos.x*1.35+pos.z*.93+pos.y*.61-t*.56);
+        float shine=light*light*(.24+.76*wave);
+        vec3 indigo=vec3(.003,.018,.14);
+        vec3 tint=mix(indigo,vec3(.012,.25,.86),.09+.39*sky+.36*pulse);
+        tint+=vec3(.10,.75,.61)*shine;
+        tint+=vec3(.36,.95,.94)*smoothstep(.83,1.,blade.w)*(.18+.82*wave);
+        color=vec4(tint,(.61+.23*wave)*fade);
         gl_Position=projectionMatrix*modelViewMatrix*vec4(pos,1.);
       }`,
     fragmentShader: `
@@ -86,7 +91,7 @@ export function canopy(scene, tips, time) {
         float ridge=1.-smoothstep(.01,.075,abs(f.x));
         float vein=pow(.5+.5*cos((f.y-abs(f.x)*.12)*49.),14.);
         float fine=1.-smoothstep(.02,.085,fwidth(f.y));
-        vec3 glow=vec3(.22,.57,.7)*(ridge+.31*vein)*fine;
+        vec3 glow=vec3(.19,.66,.94)*((ridge+.31*vein)*fine+.2*pow(f.y,5.));
         gl_FragColor=vec4(color.rgb*(.71+.29*f.y+.11*sign(f.x))+glow,color.a);
         #include <colorspace_fragment>
       }`,
@@ -95,8 +100,9 @@ export function canopy(scene, tips, time) {
   leaves.name = 'Tree canopy'
   leaves.renderOrder = -3
   scene.add(leaves)
-  return (tier) => {
-    geometry.instanceCount = tips.length * [6, 12, 24][tier]
-    size.value = [1.8, 1.35, 1][tier]
+  return (tier, view) => {
+    leaves.visible = view.visibleBox?.(bounds) ?? true
+    geometry.instanceCount = tips.length * [8, 14, 24][tier]
+    size.value = [1.62, 1.27, 1][tier]
   }
 }
