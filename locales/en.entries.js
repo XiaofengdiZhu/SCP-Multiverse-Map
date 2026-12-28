@@ -1201,6 +1201,12 @@ export default {
       'The space of ideas accessible to human minds. Two people an ocean apart can picture the same number or recall the same story. For an anomaly that travels through ideas, that shared concept offers a route between them.',
     slug: 'scp-8276/offset/1',
   },
+  'map-287-1272': {
+    name: '“IT” from SCP-5000',
+    description:
+      'On the horizon, Pietro saw a human figure towering into the clouds. Space itself seemed to stretch, drawing the figure out with it. As it drifted forward, its jaw swung through a right angle and dark rifts in the air framed it like wings.',
+    slug: 'scp-5000',
+  },
   'map-203-1104': {
     name: 'Other Noospheric Constructs',
     areaLines: ['Other Noospheric', 'Constructs'],

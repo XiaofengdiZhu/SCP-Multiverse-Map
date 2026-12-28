@@ -78,6 +78,15 @@ window.guardAndPick=()=>{
       })
     }
 window.inventory=()=>nodes.map(n=>[n.id,n.region,n.art,n.x,n.y,n.z,n.scale])
+window.horizonPoint=([x,y,density])=>{
+  show('map-162-1264',false)
+  state.density=density
+  state.rendering=true
+  draw()
+  state.rendering=false
+  const p=scene.getObjectByName('Horizon').localToWorld(new V(x,y,0)).project(cam)
+  return [(1+p.x)*state.W/2,(1-p.y)*state.H/2]
+}
 window.blocked=()=>{
  const city=nodes.find(n=>n.id==='alagadda')
  const probe=createFocusProbe([{config:court,origin:courtOrigin}])
@@ -197,6 +206,13 @@ with sync_playwright() as pw:
                 page.touchscreen.tap(*xy)
             assert page.evaluate("areaFocused", key), (w, key)
         if h >= 700:
+            for point in [(-0.036, 0.42, 1), (0, 0, 0), (0.09, -0.52, 1)]:
+                xy = page.evaluate("horizonPoint", point)
+                if w >= 1000:
+                    page.mouse.click(*xy)
+                else:
+                    page.touchscreen.tap(*xy)
+                assert page.evaluate("areaFocused", "map-287-1272"), (w, point, xy)
             for key, xy in page.evaluate("stackTargets()"):
                 page.evaluate("stackTargets()")
                 assert xy, (w, key)

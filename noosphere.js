@@ -18,6 +18,16 @@ export const ideas = {
   shots: {
     'scp-3125': shot('Escapee', [0, 0, 0], [0.16, 0.04, 1], [2.25, 1.94]),
     'map-162-1264': shot('OurNoosphere', [-0.71, 1.42, -0.03], [0.61, 0.13, 1], [2.99, 4.89]),
+    'map-287-1272': {
+      ...shot('Horizon', [0.26, 1.65, -0.09], [0.12, 0.04, 1], [0.9, 1.68]),
+      // Head, chest, hands and feet after the figure's lean.
+      pickRadius: 0.12,
+      pickPoints: [
+        [-0.21, 0.39], [0.09, 0.43], [-0.11, 0.42], [-0.05, 0.24], [0, 0.06],
+        [0.02, -0.1], [-0.13, -0.11], [0.17, -0.11], [0.05, -0.26],
+        [0, -0.46], [0.17, -0.46],
+      ],
+    },
     'map-66-1537': shot('OtherNoospheres', [-1.75, -1.2, -0.02], [-0.41, 0.05, 1], [3.1, 4.92]),
     'map-203-1104': shot('Constructs', [-0.91, 2.95, 0.93], [0.22, 0.12, 1], [2.11, 1.85]),
     'scp-5800': shot('FifthGate', [-2.29, 1.86, 0], [-0.18, 0.07, 1], [1.79, 1.61]),
@@ -317,12 +327,8 @@ function constructs(group) {
   )
 }
 
-// The separate stretched silhouette beside the label "IT" has no SCP-5000
-// archive anchor here. Its wing-like voids are gaps in the surrounding sky.
-function silhouette(root) {
-  const figure = new T.Group()
-  figure.position.set(...star).add(new V(0.26, 1.65, -0.09))
-  figure.name = 'Horizon'
+// The figure and the empty suit have separate map anchors.
+function silhouette(figure) {
   const pieces = [
     new T.SphereGeometry(0.072, 12, 8).scale(0.88, 1.51, 0.89).translate(-0.036, 0.42, 0),
     new T.SphereGeometry(0.06, 12, 8).scale(0.9, 3.57, 0.81).translate(0, 0.07, 0),
@@ -394,7 +400,6 @@ function silhouette(root) {
       }),
     ),
   )
-  root.add(figure)
 }
 
 export function noospheres(scene) {
@@ -421,7 +426,7 @@ export function noospheres(scene) {
   const twist = gate(pivot('scp-5800'))
   const graph = pivot('map-203-1104')
   constructs(graph)
-  silhouette(root)
+  silhouette(pivot('map-287-1272'))
   const detail = levels(35, 80)
   return (t, view) => {
     time.value = t

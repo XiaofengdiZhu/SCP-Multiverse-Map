@@ -1,6 +1,8 @@
 import { areas } from '../areas.js'
 import { createAreaLabels } from './area-labels.js'
 
+const centerPoint = [[0, 0]]
+
 export function createLabels({
   i18n,
   state,
@@ -68,27 +70,36 @@ export function createLabels({
       const focal = state.H * cam.projectionMatrix.elements[5] * 0.5
       for (const n of labelOrder) {
         if (!n.shot || (state.selected === n && !state.detailHidden)) continue
-        const eye = pos(n).applyMatrix4(cam.matrixWorldInverse)
-        if (eye.z >= -cam.near) continue
-        const radius = (n.scale * Math.min(...n.shot.size) * focal * 0.25) / -eye.z
-        if (radius < 6) continue
-        const depth = -eye.z
-        const p = eye.applyMatrix4(cam.projectionMatrix)
-        const x = ((1 + p.x) * state.W) / 2,
-          y = ((1 - p.y) * state.H) / 2
-        const r = clamp(radius, 9, 28)
-        if (
-          Math.abs(p.z) > 1 ||
-          x < dock() ||
-          x > state.W ||
-          y < 64 ||
-          y > state.H - 72 ||
-          blocked(x - r, y - r, r * 2, r * 2) ||
-          occluded(n)
-        )
-          continue
-        if (n.shot.narrative && !areas[n.id]) anchors.push([x, y])
-        picks.push({ n, x, y, r, depth })
+        const points = n.shot.pickPoints
+        const extent = points ? n.shot.pickRadius : Math.min(...n.shot.size) * 0.25
+        let checked = false
+        for (const [dx, dy] of points ?? centerPoint) {
+          const p = pos(n)
+          p.x += dx * n.scale
+          p.y += dy * n.scale
+          p.applyMatrix4(cam.matrixWorldInverse)
+          const depth = -p.z
+          if (depth <= cam.near) continue
+          const radius = (n.scale * extent * focal) / depth
+          if (radius < (points ? 1 : 6)) continue
+          p.applyMatrix4(cam.projectionMatrix)
+          const x = ((1 + p.x) * state.W) / 2,
+            y = ((1 - p.y) * state.H) / 2
+          const r = points ? Math.max(radius, 7) : clamp(radius, 9, 28)
+          if (
+            Math.abs(p.z) > 1 ||
+            x < dock() ||
+            x > state.W ||
+            y < 64 ||
+            y > state.H - 72 ||
+            blocked(x - r, y - r, r * 2, r * 2)
+          )
+            continue
+          if (!checked && occluded(n)) break
+          checked = true
+          if (n.shot.narrative && !areas[n.id]) anchors.push([x, y])
+          picks.push({ n, x, y, r, depth })
+        }
       }
       picks.sort((a, b) => b.depth - a.depth)
       for (const { n, x, y, r } of picks)
