@@ -16,6 +16,23 @@ function build() {
   return { rows, scene, update, miniatures }
 }
 
+test('Three Foundation entries share one instanced relief and retain separate names', () => {
+  const { rows, scene, update } = build()
+  const zh = createI18n('zh-CN')
+  const names = ['map-982-1181', 'map-1569-391', 'map-1431-778'].map((id) => {
+    const n = rows.find((item) => item.id === id)
+    assert.equal(n.art, 'tableau')
+    return zh.name(n)
+  })
+  assert.deepEqual(names, ['欢乐基金会', '多元宇宙基金会', '元基金会'])
+  for (const pixels of [23, 220, 1]) {
+    update(1, { visible: () => true, pixels: () => pixels })
+    const mesh = scene.getObjectByName('Worlds emblem')
+    assert.equal(mesh.count, pixels === 1 ? 0 : 3)
+    assert.ok(mesh.geometry.attributes.position.array.every(Number.isFinite))
+  }
+})
+
 test('Area names stay upright as the baseline turns edge-on and reverses', () => {
   const a = { x: 0, y: 60 },
     b = { x: 110, y: 0 },

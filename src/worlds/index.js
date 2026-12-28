@@ -6,6 +6,7 @@ import { workshop } from './atelier.js'
 import { spheres } from './spheres.js'
 import { icons } from './icons.js'
 import { tableau } from './tableaux.js'
+import { foundationBadge, foundations } from './foundation.js'
 
 // Coordinates tied to the actual branch surfaces or to larger illustrations.
 // Crown depths are resolved against the tree after spacing the projected marks.
@@ -26,7 +27,7 @@ const placements = {
   'map-292-817': [-4.33, 8.49, null, 0.253],
   'map-1217-1407': [2.75, 4.53, null, 0.91],
   'map-1497-1259': [5.03, 5.32, null, 1.39],
-  'map-1569-391': [5.43, 11.85, null, 0.88],
+  'map-1569-391': [6.02, 11.62, null, 0.88],
   'map-1122-1433': [1.92, 4.39, null, 0.5],
   ...narrativeMarks,
 }
@@ -53,7 +54,6 @@ const pigment = {
   3812: 0xe999ff,
   5005: 0xc764fa,
   6996: 0xff152b,
-  '1569-391': 0xffc33b,
   '1342-857': 0x57baff,
   '845-887': 0x152687,
   '1477-977': 0xff7352,
@@ -138,13 +138,16 @@ export function worlds(scene, rows) {
   for (const n of rows) {
     const id = n.id.slice(4)
     const hash = Array.from(id).reduce((h, k) => (31 * h + k.charCodeAt(0)) >>> 0, 5)
-    const color = pigment[id] ?? tones[hash % tones.length]
+    const badge = foundations[id]
+    if (badge) n.shot.direction = [0.47, 0.26, 1]
+    const color = badge?.accent ?? pigment[id] ?? tones[hash % tones.length]
     kit.build(n, (p, rod) => {
-      if (icons(id, p, rod) || tableau(id, p, rod, color)) {
+      if (badge || icons(id, p, rod) || tableau(id, p, rod, color)) {
         // Small faceted beacon only at distances where the diorama
         // would collapse to fewer than a dozen pixels.
         p('+gem', color, 0, 0, 0, 0.45, 0.58, 0.45, 0, 0, 0, 0)
-        if (!areas[n.id] && !suspended.has(id)) {
+        if (badge) foundationBadge(p, badge)
+        else if (!areas[n.id] && !suspended.has(id)) {
           p('+ring', color, 0, -0.37, 0, 0.84, 0.84, 0.84, Math.PI / 2)
           p('tube', 0x132233, 0, -0.381, 0, 0.822, 0.023, 0.822)
           p('ring', color, 0, -0.366, 0, 0.67, 0.67, 0.67, Math.PI / 2, 0, 0, 2)

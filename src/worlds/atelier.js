@@ -1,10 +1,12 @@
 import * as T from '../../vendor/three.module.js'
 import { levels } from '../lod.js'
+import { badgeShapes } from './foundation.js'
 
 // Build once in local coordinates. Only repack visible instances on a tier or
 // frustum change. Identifiers and camera targets stay independent of draw order.
 export function workshop(scene) {
   const shapes = {
+    ...badgeShapes(),
     box: new T.BoxGeometry(),
     sphere: new T.SphereGeometry(0.5, 20, 12),
     dot: new T.IcosahedronGeometry(0.5, 1),

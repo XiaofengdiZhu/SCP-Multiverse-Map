@@ -122,7 +122,8 @@ const lift = {
   'map-1230-476': 0.15,
   'map-1292-504': 0.28,
   'map-1393-272': 0.46,
-  'map-1569-391': 0.3,
+  'map-1431-778': 0.38,
+  'map-1569-391': 1.05,
 }
 export function crownDepth(n) {
   const { x, y, scale, id } = n
