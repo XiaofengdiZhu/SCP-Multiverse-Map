@@ -78,6 +78,7 @@ export function workshop(scene) {
       )
     }
     draw(put, rod)
+    return item
   }
   function finish() {
     for (const [key, b] of batches) {
@@ -90,7 +91,7 @@ export function workshop(scene) {
     return (view) => {
       let changed = false
       for (const it of items) {
-        const tier = view.visible(it.center, it.scale * 0.85)
+        const tier = !it.hidden && view.visible(it.center, it.scale * 0.85)
           ? it.detail(view.pixels(it.center, it.scale))
           : -1
         if (tier !== it.tier) changed = true

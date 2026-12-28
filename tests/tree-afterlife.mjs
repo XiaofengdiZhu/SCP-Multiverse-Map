@@ -107,15 +107,23 @@ test('Tree LOD preserves the trunk seam, twig distribution and deterministic mot
   for (const pixels of [12, 35, 65, 12]) {
     draw(5, { pixels: () => pixels })
     verify(trunk.geometry)
-    const { withered, position, pale } = trunk.geometry.attributes
+    const { withered, position, pale, hell } = trunk.geometry.attributes
+    let hellTip = 0
     let tip = Infinity
     for (const i of trunk.geometry.index.array) {
+      if (hell.getX(i)) {
+        const x = position.getX(i)
+        assert.ok(x > 0 && x < 3.6 && Math.abs(position.getY(i)) < 1.1)
+        assert.equal(withered.getX(i) + pale.getX(i), 0)
+        hellTip = Math.max(hellTip, x)
+      }
       if (!withered.getX(i)) continue
       assert.equal(pale.getX(i), 0)
       assert.ok(position.getX(i) < 0.5 && position.getY(i) < 2.1)
       tip = Math.min(tip, position.getY(i))
     }
     assert.ok(tip < 0.2)
+    assert.ok(hellTip > 3.3)
     verify(leaves.geometry)
     assert.equal(leaves.material.uniforms.t.value, 5)
     counts.push([trunk.geometry.index.count, leaves.geometry.instanceCount])

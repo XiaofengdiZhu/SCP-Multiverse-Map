@@ -11,6 +11,8 @@ import { palette } from './ui/theme.js'
 const models = new Map([
   ['king', 'scarlet-king'],
   ['alagadda', 'alagadda'],
+  ['map-1497-1259', 'worm'],
+  ['scp-5005', 'lamplight'],
 ])
 const suffixes = ['-far', '-mid', '']
 const directions = new Map([
@@ -141,7 +143,7 @@ function frame(view) {
 function resize() {
   width = innerWidth
   height = innerHeight
-  compact = width < 530
+  compact = width < 850
   bar = compact ? 88 : 48
   const dpr = Math.min(devicePixelRatio, 2)
   renderer.setPixelRatio(dpr)
@@ -160,7 +162,7 @@ function drawHud() {
   document.title = t('viewer.title') + ' · ' + i18n.name({ id })
   state.zones.length = 0
   g.clearRect(0, 0, width, height)
-  const w = Math.min(600, width - 20)
+  const w = Math.min(920, width - 20)
   const x = (width - w) / 2
   const y = height - bar - 10
   glass(x, 10, w, bar)
@@ -172,14 +174,22 @@ function drawHud() {
     )
   }
   const span = w - 8
-  const header = compact ? span : span * 0.59
+  const header = compact ? span : span * 0.72
   const views = compact ? span : span * 0.58
-  row(
-    x + 4,
-    14,
-    header - 58,
-    [...models.keys()].map((k) => [k, i18n.name({ id: k }), () => select(k, tier), id === k]),
-  )
+  const ids = [...models.keys()]
+  if (header < 580) {
+    const cycle = (step) => select(ids[(ids.indexOf(id) + step + ids.length) % ids.length], tier)
+    row(x + 4, 14, 40, [['previous', '‹', () => cycle(-1)]])
+    row(x + 44, 14, header - 138, [[id, i18n.name({ id }), () => cycle(1), true]])
+    row(x + header - 94, 14, 40, [['next', '›', () => cycle(1)]])
+  } else {
+    row(
+      x + 4,
+      14,
+      header - 58,
+      ids.map((k) => [k, i18n.name({ id: k }), () => select(k, tier), id === k]),
+    )
+  }
   row(x + 4 + header - 58, 14, 58, [['lang', i18n.next().short, () => i18n.cycle()]])
   row(
     x + 4 + (compact ? 0 : header),

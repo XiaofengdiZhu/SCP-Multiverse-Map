@@ -7,6 +7,7 @@ import { spheres } from './spheres.js'
 import { icons } from './icons.js'
 import { tableau } from './tableaux.js'
 import { foundationBadge, foundations } from './foundation.js'
+import { frontiers, landmark } from './frontiers.js'
 
 // Coordinates tied to the actual branch surfaces or to larger illustrations.
 // Crown depths are resolved against the tree after spacing the projected marks.
@@ -130,18 +131,19 @@ export function arrange(rows) {
   for (const n of spots) n.z ??= crownDepth(n)
 }
 
-export function worlds(scene, rows) {
+export function worlds(scene, rows, glowMap) {
   arrange(rows)
   narrativePlanes(scene)
   const kit = workshop(scene),
-    planets = []
+    planets = [],
+    models = []
   for (const n of rows) {
     const id = n.id.slice(4)
     const hash = Array.from(id).reduce((h, k) => (31 * h + k.charCodeAt(0)) >>> 0, 5)
     const badge = foundations[id]
     if (badge) n.shot.direction = [0.47, 0.26, 1]
     const color = badge?.accent ?? pigment[id] ?? tones[hash % tones.length]
-    kit.build(n, (p, rod) => {
+    const proxy = kit.build(n, (p, rod) => {
       if (badge || icons(id, p, rod) || tableau(id, p, rod, color)) {
         // Small faceted beacon only at distances where the diorama
         // would collapse to fewer than a dozen pixels.
@@ -182,10 +184,16 @@ export function worlds(scene, rows) {
         n.art = 'sphere'
       }
     })
+    const config = frontiers[n.id]
+    if (config) {
+      Object.assign(n.shot, { size: config.size, direction: config.direction })
+      if (glowMap) models.push(landmark(scene, n, config, proxy, glowMap))
+    }
   }
   const update = kit.finish(),
     orbit = spheres(scene, planets)
   return (t, view) => {
+    for (const animate of models) animate(t, view)
     update(view)
     orbit(t, view)
   }

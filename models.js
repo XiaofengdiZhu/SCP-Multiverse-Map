@@ -13,7 +13,6 @@ const tau = Math.PI * 2
 
 // Batch repeated details locally, so a close camera can cull other regions.
 export function models(scene,miniatures) {
-  const updateWorlds=worlds(scene,miniatures)
   let seed = 191
   const rand = () => (seed=seed*16807%2147483647)/2147483647
   const lit = new THREE.MeshStandardMaterial({vertexColors:false, roughness:.47, metalness:.22})
@@ -69,6 +68,7 @@ export function models(scene,miniatures) {
   ctx.fillStyle=grad
   ctx.fillRect(0,0,128,128)
   const map=new THREE.CanvasTexture(canvas)
+  const updateWorlds=worlds(scene,miniatures,map)
   function aura(color,x,y,z,size,opacity){
     const obj=new THREE.Sprite(new THREE.SpriteMaterial({map,color,opacity,blending:THREE.AdditiveBlending,depthWrite:false}))
     obj.scale.setScalar(size)

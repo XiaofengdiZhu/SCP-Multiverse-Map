@@ -8,6 +8,21 @@
 
 `src/worlds/foundation.js` 参照 [SCP Foundation (emblem).svg](https://commons.wikimedia.org/wiki/File:SCP_Foundation_(emblem).svg) 的比例重绘双面浮雕，增加彩色珐琅、倒角、灯条和铆钉。原标志由 far2 设计，高清版由 Aelanna 制作，矢量版贡献者见文件历史。徽章改编沿用 [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)。三处共享实例化几何，远景切换为对应颜色的信标。
 
+## A 级模型与地狱枝
+
+- [The Worm](http://127.0.0.1:8712/#map-1497-1259) 对照原图 (1340,1120,1660,1450) 放大两倍。紫色躯干由左上向右下收尖，四条附肢朝左。按 [WMDD 的提案](https://scp-wiki.wikidot.com/wmdd-s-proposal)，基金会只能观察到时间线被破坏的过程。参考 [Zal-Cryptid 的 Project Palisade](https://www.deviantart.com/zal-cryptid/art/SCP-001-Project-Palisade-937236657) 的分节、环齿和星空球，保留原图朝向及四肢。每条附肢有独立动画，三颗逐渐缩小的世界和粒子流汇入口器。这是视觉演绎。
+- [SCP-5005](http://127.0.0.1:8712/#scp-5005) 对照 (125,1970,265,2120) 放大四倍，鱼头朝左，紫色鱼身、背上聚落和高处悬灯沿用原图。[勘探记录](https://scp-wiki.wikidot.com/scp-5005)记载了乳白色眼睛、受侵蚀的遗骸和发光诱饵。参考 [Zal-Cryptid 的 Lamplight](https://www.deviantart.com/zal-cryptid/art/SCP-5005-886967495) 的弯曲灯柄、残鳍和灯下建筑群，保留地图中较短的身体。鱼身静止，灯器脉动，屋顶上方飘雪。两张画仅供造型研究，未分发或贴入模型。
+- [SCP-4661](http://127.0.0.1:8712/#scp-4661) 对照 (974,1810,1250,2020) 放大两倍，红枝上下均有尖刺。`tree.js` 用专属顶点属性沿枝根过渡到红色，独立于深红之王的侵蚀场。新增尖刺后还原随机种子。
+
+两套模型沿用微缩对象坐标、标签和批处理占位。按投影尺寸，68 像素开始请求远档，117 和 204 像素为中近档分界，切换有滞回。载入失败时保留可用档位或批处理占位。`src/worlds/frontiers.js` 控制局部材质、时钟和粒子。模型查看器展示原始 GLB 及其动画，地图另加鳞片、光晕、飘雪和被吞噬的世界。
+
+| 模型查看器 | 远 / 中 / 近三角形 | 远 / 中 / 近字节 |
+| --- | --- | --- |
+| [The Worm](http://127.0.0.1:8712/viewer.html?model=map-1497-1259) | 2766 / 10786 / 33972 | 59960 / 252804 / 757700 |
+| [SCP-5005](http://127.0.0.1:8712/viewer.html?model=scp-5005) | 3022 / 7694 / 13214 | 93632 / 274956 / 433892 |
+
+在项目根目录用 Blender 后台参数 `--background --factory-startup --python-exit-code 1 --python art/build_frontiers.py` 重建。脚本会覆盖 `art/worm.blend`、`art/lamplight.blend` 和对应六个 GLB，手工修改需先另存。使用 `python -B -X utf8 art/check_assets.py worm lamplight` 校验，`tests/lod.py` 覆盖进退分档、停表、离屏隐藏和下载失败。已检查中性光、桌面地图正背面与手机模拟竖屏，未做移动真机测试。
+
 ## 独立区域
 
 - [世界树](tree.md)使用半透明树体、流光、分枝和风动树冠。根部增加 Nevermeant 和东侧长根，收窄王座外的侵蚀。

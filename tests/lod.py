@@ -10,6 +10,18 @@ from playwright.sync_api import sync_playwright
 probe = """
 const king=scene.getObjectByName('Scarlet King')
 const probeCamera=cam.clone()
+window.frontier=(asset,px,time=1,render=false)=>{
+ const root=scene.getObjectByName(asset)
+ const id=asset==='worm'?'map-1497-1259':'scp-5005'
+ focus(nodes.find(n=>n.id===id),false)
+ updateCamera(performance.now()+1000,0)
+ view.update(cam,state.H,1)
+ animate(time,{...view,pixels:()=>px,visible:p=>p.equals(root.position)},id)
+ if(render)renderer.render(scene,cam)
+ if(!root.visible)return [-1]
+ const part=root.getObjectByName(asset==='worm'?'Feeler0':'Esca')
+ return [root.userData.lod,part.rotation.x,part.scale.x]
+}
 window.probe=(z,render=false,force=false,selected=null)=>{
  const c=probeCamera
  c.clearViewOffset()
@@ -70,9 +82,23 @@ with sync_playwright() as p:
     assert full[0] == 2 and result[1] < full[1] / 3
     assert page.evaluate("probe(25,false,false,'king')") == 2
     assert page.evaluate("probe(-15)") == -1
+    for asset in ["lamplight", "worm"]:
+        for px, tier in [(80, 0), (152, 1), (290, 2), (80, 0), (20, -1)]:
+            call = f"frontier('{asset}',{px}"
+            page.wait_for_function(f"{call})[0]==={tier}", timeout=6000)
+            start = page.evaluate(f"{call},1,true)")
+            if tier > 0:
+                assert start != page.evaluate(f"{call},2)")
+                assert start == page.evaluate(f"{call},1)")
+        print(asset, "LOD, animation and culling OK")
     page.route("**/scarlet-king.glb", lambda r: r.abort())
     page.reload()
     page.wait_for_function("window.probe && probe(37)===0", timeout=6000)
     page.wait_for_function("window.probe && probe(12)===1", timeout=6000)
+    assert not errors, errors
+    page.route("**/worm.glb", lambda r: r.abort())
+    page.route("**/lamplight.glb", lambda r: r.abort())
+    for asset in ["lamplight", "worm"]:
+        page.wait_for_function(f"frontier('{asset}',290)[0]===1", timeout=6000)
     assert not errors, errors
     browser.close()

@@ -13,6 +13,8 @@ TIERS = ("-far", "-mid", "")
 REGIONS = {
     "scarlet-king": ("SaltPan", "DaeviteCity", "Jeser", "SevenBrides", "Sanna"),
     "alagadda": ("City", "HangedKing", "Lords", "Ambassador"),
+    "worm": ("Worm", "Feeler0", "Feeler1", "Feeler2", "Feeler3"),
+    "lamplight": ("Anglerfish", "Lamplight", "Esca"),
 }
 
 

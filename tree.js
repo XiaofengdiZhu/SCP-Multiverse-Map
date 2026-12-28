@@ -197,8 +197,18 @@ export function tree(scene, king, courtOrigin) {
     [-1.74,-1.899,1.1,.048],[-1.892,-1.921,1.14,.003]],24,12,1)
   limb([[.69,-3.63,.2,.39],[1.53,-2.91,.4,.194],[2.16,-2.73,.5,.151],
     [2.85,-2.824,.73,.131],[3.66,-2.782,.76,.012]],32,18,1)
+  const hellStart = verts.length / 3
   limb([[.61,-.21,.15,.32],[1.28,-.041,.43,.26],[1.84,.14,.71,.213],
     [2.45,.474,1.04,.155],[2.99,.585,1.25,.096],[3.35,.626,1.32,.005]],32,18,1)
+  // Preserve the lower roots' random sequence when adding the thorns of Hell.
+  const hellSeed = seed
+  for (const [x,y,z,r,sign] of [
+    [1.39,.01,.48,.097,-1],[1.74,.11,.66,.079,1],[1.94,.2,.77,.065,-1],
+    [2.15,.31,.88,.086,1],[2.39,.44,1,.059,-1],[2.56,.5,1.09,.063,1],
+    [2.78,.55,1.18,.049,-1],[3.22,.61,1.3,.027,1]
+  ]) limb([[x,y,z,r],[x+.04,y+sign*r*2.9,z,r*.6],[x+.16,y+sign*r*5.4,z+.03,.002]],9,8,1)
+  seed = hellSeed
+  const hellEnd = verts.length / 3
   lowerRoots(limb)
   // Append the snapped twigs after the existing shoots to preserve their seed.
   const snagStart = verts.length / 3
@@ -225,6 +235,7 @@ export function tree(scene, king, courtOrigin) {
   const pale = new Uint8Array(verts.length / 3).fill(1, paleStart, paleEnd)
   const dry = new Uint8Array(verts.length / 3).fill(1,dryStart,dryEnd).fill(1,snagStart,paleStart)
   geo.setAttribute('withered', new THREE.BufferAttribute(dry, 1));
+  geo.setAttribute('hell', new THREE.BufferAttribute(new Uint8Array(dry.length).fill(1,hellStart,hellEnd), 1));
   geo.setAttribute('pale', new THREE.BufferAttribute(pale, 1));
   geo.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));
   geo.setAttribute('uv',new THREE.Float32BufferAttribute(uvs,2));
@@ -256,8 +267,8 @@ export function tree(scene, king, courtOrigin) {
   const bark = new THREE.ShaderMaterial({
     uniforms:{t:time,origin},transparent:true,
     vertexShader:`
-      attribute float pale, withered;
-      varying float dry;
+      attribute float pale, withered, hell;
+      varying float dry, infernal;
       varying vec2 f;
       varying vec3 N,V;
       varying float h, distanceToKing, ivory;
@@ -266,13 +277,14 @@ export function tree(scene, king, courtOrigin) {
         distanceToKing=reach(position);
         vec4 p=modelViewMatrix*vec4(position,1.);
         dry=withered*smoothstep(.82,1.68,-position.x);
+        infernal=hell*smoothstep(.76,1.31,position.x);
         ivory=pale*smoothstep(1.6,3.4,-position.x);
         f=uv;N=normalMatrix*normal; V=-p.xyz;h=position.y;
         gl_Position=projectionMatrix*p;
       }`,
     fragmentShader:`
       uniform float t;
-      varying float dry;
+      varying float dry, infernal;
       varying vec2 f;
       varying vec3 N,V;
       varying float h, distanceToKing, ivory;
@@ -317,6 +329,9 @@ export function tree(scene, king, courtOrigin) {
         vec3 pearl=vec3(.34,.44,.57)*(.36+.64*light+.23*ribs-.23*hollow);
         pearl+=vec3(.76,.94,1.)*(rim*.76+strands*(.32+.36*pulse)+.24*vein);
         vec3 barkColor=mix(mix(rgb,charred,red),pearl,ivory);
+        vec3 ember=vec3(.12,.001,.004)+vec3(.81,.013,.015)*(.18+.48*light+.26*ribs-.21*hollow);
+        ember+=vec3(1.,.12,.035)*(.49*rim+strands*(.11+.54*pulse)+vein*sap);
+        barkColor=mix(barkColor,ember,infernal);
         float opacity=.75+.15*rim+.07*red-.1*hollow;
         if(dry>0.){
           float bleached=smoothstep(.54,1.65,h);
